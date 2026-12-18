@@ -2,6 +2,8 @@
 
 A personal lab for space physics and robotics with NVIDIA Warp, OpenUSD and Isaac Sim.
 
+[설치와 실행](docs/setup.md) · [중력 실험 해설](docs/gravity.md) · [개발 일지](docs/log/README.md) · [기록 절차](AGENTS.md)
+
 ## 01 · A four-metre drop
 
 How long does a sphere take to touch down on the Moon? Explore the same question in two ways.
