@@ -4,9 +4,21 @@ A personal lab for space physics and robotics with NVIDIA Warp, OpenUSD and Isaa
 
 [20-project roadmap](docs/roadmap.md) · [Setup and launch](docs/setup.md) · [Gravity experiment](docs/gravity.md) · [Research log](docs/log/README.md) · [Recording workflow](AGENTS.md)
 
-The [roadmap](docs/roadmap.md) tracks each project from its first runnable scene to a reproducible result. The four-metre drop below is the starting exercise for the lunar projects.
+## Project catalog
 
-## 01 · A four-metre drop
+Start with the [four-metre drop](docs/gravity.md) below, then try [P10 · Lunar rover](experiments/surface-exploration/P10-lunar-rover/README.md). The 20 project guides are plans. The drop is the current runnable example.
+
+Browse the [experiment folders](experiments/README.md) by subject or follow this suggested order. Track completed runs in the [roadmap](docs/roadmap.md).
+
+| Suggested order | Field | Projects |
+| ---: | --- | --- |
+| 1 | [Surface exploration](experiments/surface-exploration/README.md) | [P10 · Lunar rover](experiments/surface-exploration/P10-lunar-rover/README.md) · [P16 · Pilot a lunar lander](experiments/surface-exploration/P16-lunar-lander/README.md) · [P11 · Mars exploration rover](experiments/surface-exploration/P11-mars-rover/README.md) · [P12 · Walking on the Moon](experiments/surface-exploration/P12-lunar-walking/README.md) |
+| 2 | [Orbital mechanics](experiments/orbital-mechanics/README.md) | [P02 · Binary stars](experiments/orbital-mechanics/P02-binary-stars/README.md) · [P01 · Solar System](experiments/orbital-mechanics/P01-solar-system/README.md) · [P03 · Three-body problem](experiments/orbital-mechanics/P03-three-body/README.md) · [P04 · Lagrange points](experiments/orbital-mechanics/P04-lagrange-points/README.md) · [P17 · Earth satellite constellation](experiments/orbital-mechanics/P17-satellite-constellation/README.md) |
+| 3 | [Space operations](experiments/space-operations/README.md) | [P14 · Satellite docking](experiments/space-operations/P14-satellite-docking/README.md) · [P15 · Space station robotic arm](experiments/space-operations/P15-station-arm/README.md) · [P13 · Asteroid lander](experiments/space-operations/P13-asteroid-lander/README.md) · [P20 · Lunar base digital twin](experiments/space-operations/P20-lunar-base/README.md) |
+| 4 | [Particle dynamics](experiments/particle-dynamics/README.md) | [P06 · Globular cluster](experiments/particle-dynamics/P06-globular-cluster/README.md) · [P05 · Protoplanetary disk](experiments/particle-dynamics/P05-protoplanetary-disk/README.md) · [P18 · Asteroid impact and fragmentation](experiments/particle-dynamics/P18-asteroid-impact/README.md) · [P07 · Galaxy collision](experiments/particle-dynamics/P07-galaxy-collision/README.md) |
+| 5 | [Observational astrophysics](experiments/observational-astrophysics/README.md) | [P19 · Space telescope](experiments/observational-astrophysics/P19-space-telescope/README.md) · [P08 · Black hole gravitational lensing](experiments/observational-astrophysics/P08-black-hole-lensing/README.md) · [P09 · Black hole accretion disk](experiments/observational-astrophysics/P09-accretion-disk/README.md) |
+
+## Introductory experiment · A four-metre drop
 
 How long does a sphere take to touch down on the Moon? Explore the same question in two ways.
 
