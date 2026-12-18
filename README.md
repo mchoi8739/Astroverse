@@ -35,7 +35,7 @@ Install [Isaac Sim 6.2 for Windows](https://docs.isaacsim.omniverse.nvidia.com/6
 .\launch.cmd Comparison
 ```
 
-Press **Play** in the viewport to begin. The first startup can take several minutes while shaders compile. Alternatively, open either file under `out/` in Isaac Sim and select `/World/Overview` as the viewport camera.
+The comparison loops automatically. Press **Play** for the live Moon scene. The first startup can take several minutes while shaders compile. Alternatively, open either file under `out/` in Isaac Sim and select `/World/Overview` as the viewport camera.
 
 To run the headless physics check after generating the files, use `C:\isaacsim\python.bat viewer.py --check`. The viewer uses Isaac Sim's bundled Python. Keep standalone OpenUSD packages in the generator environment.
 
