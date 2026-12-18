@@ -16,6 +16,8 @@ From left to right, the blue, orange and white spheres represent Earth, Mars and
 | Goal | Command |
 | --- | --- |
 | Run live lunar physics | `.\launch.cmd Moon` or `.\launch.cmd`, then press Play |
+| Drive the [P10 rover](../experiments/surface-exploration/P10-lunar-rover/README.md) | `.\launch.cmd Rover` |
+| Test rover physics without a window | `.\launch.cmd Rover --check` |
 | Generate both scenes | `.\.venv\Scripts\python.exe gravity.py` |
 | Select the CPU | `.\.venv\Scripts\python.exe gravity.py --device cpu` |
 | Select the GPU | `.\.venv\Scripts\python.exe gravity.py --device cuda:0` |
@@ -23,7 +25,7 @@ From left to right, the blue, orange and white spheres represent Earth, Mars and
 | Generate scenes and check lunar physics | `.\launch.cmd --check` |
 | Open the standard Isaac Sim application | `C:\isaacsim\isaac-sim.bat` |
 
-Each launch overwrites both generated scenes. Save manual edits under another name. To inspect existing files, use **File → Open** in Isaac Sim, select `out\Comparison.usda` or `out\Moon.usda` and switch the viewport camera to `/World/Overview`.
+The drop launcher overwrites both drop scenes. The Rover command regenerates only `out\P10_Rover.usda`. Save manual edits under another name. To inspect existing files, use **File → Open** in Isaac Sim, select `out\Comparison.usda` or `out\Moon.usda` and switch the viewport camera to `/World/Overview`.
 
 ## 1. Inspect the machine and tools
 

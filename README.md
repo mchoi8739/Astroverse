@@ -6,7 +6,9 @@ A personal lab for space physics and robotics with NVIDIA Warp, OpenUSD and Isaa
 
 ## Project catalog
 
-Start with the [four-metre drop](docs/gravity.md) below, then try [P10 · Lunar rover](experiments/surface-exploration/P10-lunar-rover/README.md). The 20 project guides are plans. The drop is the current runnable example.
+Start with the [four-metre drop](docs/gravity.md) or drive the [P10 lunar rover](experiments/surface-exploration/P10-lunar-rover/README.md) on a flat 10 m course. The other 19 projects are planned.
+
+Run `.\launch.cmd Rover` from the configured Windows checkout. Hold **W/S** to drive and **A/D** to turn. Release to brake. Press **R** to reset or **C** to change the fixed view.
 
 Browse the [experiment folders](experiments/README.md) by subject or follow this suggested order. Track completed runs in the [roadmap](docs/roadmap.md).
 

@@ -38,4 +38,4 @@ Run checks appropriate to the change, verify relative links, run `git diff --che
 
 ## Runtime
 
-Run `.\.venv\Scripts\python.exe -m unittest -v` in PowerShell to test the generator. Run `viewer.py` with Isaac Sim's `python.bat`. The launcher regenerates both scenes in `out/`. Save hand-edited scenes separately. Preserve existing user changes and exclude generated output, installers and virtual environments from Git.
+Run `.\.venv\Scripts\python.exe -m unittest -v` in PowerShell to test the drop generator. Run `viewer.py` with Isaac Sim's `python.bat`. For P10 follow the [rover test instructions](experiments/surface-exploration/P10-lunar-rover/README.md). The launcher regenerates either the drop scenes or the rover scene in `out/`. Save hand-edited scenes separately. Preserve existing user changes and exclude generated output, installers and virtual environments from Git.

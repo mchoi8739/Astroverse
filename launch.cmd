@@ -1,6 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
+if /i "%~1"=="Rover" goto rover
 if not defined ISAACSIM_PATH set "ISAACSIM_PATH=C:\isaacsim"
 if not exist "%ISAACSIM_PATH%\python.bat" (
   echo Set ISAACSIM_PATH to the Isaac Sim workstation installation folder.
@@ -17,3 +18,8 @@ if errorlevel 1 (
   pause
   exit /b 1
 )
+exit /b 0
+
+:rover
+call "%~dp0experiments\surface-exploration\P10-lunar-rover\launch.cmd" %2
+exit /b %errorlevel%
