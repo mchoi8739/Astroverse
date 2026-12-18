@@ -1,18 +1,16 @@
 # Astroverse
 
-**P10-SR · Open-ground sampling**
-
-Run `.\launch.cmd Lunar` to see the rover cut into loose material on an open slope and empty its scoop downward through the fork. See the [experiment guide](experiments/surface-exploration/P10-lunar-rover/regolith.md) for the physical model and measurements.
-
-### Earlier comparison · Take 02
-
-https://github.com/user-attachments/assets/b9d1cbf6-9c00-4aca-9d94-e4edc524d5aa
-
-[Download the 1080p replay](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-take-02/P10-SR-Lunar.mp4) · [How the experiment works](experiments/surface-exploration/P10-lunar-rover/regolith.md)
-
-This archived recording used a contained bed and a backward pour at 00:45–00:51. The fork solved the [first take's](https://github.com/mchoi8739/Astroverse/releases/tag/p10-sr-take-01) blade interference and now provides an opening for downward discharge.
-
 A personal lab for space physics and robotics with NVIDIA Warp, OpenUSD and Isaac Sim.
+
+**P10-SR · Open-ground sampling · Take 03**
+
+https://github.com/user-attachments/assets/1542d314-903f-4aa0-917c-74a6508dd1a0
+
+[Download the 1080p replay](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-take-03/P10-SR-Lunar.mp4) · [Experiment guide](experiments/surface-exploration/P10-lunar-rover/regolith.md)
+
+Watch the scoop cut into the open slope at 00:11 and tip downward between the two fork arms at 00:44. The rover collected 27.00 g in the bin. Run `.\launch.cmd Lunar` to replay the experiment in Isaac Sim.
+
+Earlier runs · [Backward pour](https://github.com/mchoi8739/Astroverse/releases/tag/p10-sr-take-02) · [First prototype](https://github.com/mchoi8739/Astroverse/releases/tag/p10-sr-take-01)
 
 [20-project roadmap](docs/roadmap.md) · [Setup and launch](docs/setup.md) · [Gravity experiment](docs/gravity.md) · [Research log](docs/log/README.md) · [Recording workflow](AGENTS.md)
 
