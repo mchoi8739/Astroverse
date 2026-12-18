@@ -1,0 +1,16 @@
+[package]
+title = "Astroverse P10 CPU survey"
+version = "1.0.0"
+
+[dependencies]
+"omni.usd" = {}
+"omni.physx" = {}
+
+[settings]
+app.settings.persistent = false
+app.window.enabled = false
+app.fastShutdown = true
+app.useFabricSceneDelegate = false
+persistent.physics.numThreads = 1
+app.extensions.registryEnabled = false
+plugins."carb.tasking.plugin".threadCount = 4

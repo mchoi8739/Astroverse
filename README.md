@@ -2,7 +2,13 @@
 
 A personal lab for space physics and robotics with NVIDIA Warp, OpenUSD and Isaac Sim.
 
-**P10-SR · Open-ground sampling · Take 03**
+## P10-SR · 100 matched packings
+
+[Collector comparison](experiments/surface-exploration/P10-lunar-rover/survey.md) · [Rover progress](experiments/surface-exploration/P10-lunar-rover/progress.md) · [Reproduce the comparison movie](experiments/surface-exploration/P10-lunar-rover/survey.md#comparison-movie)
+
+Talon led the three designs with 0.821 g per estimated joule across 100 matched packings. The hybrid delivered the largest samples on completed cycles, but stopped under load 32 times. Run `.\launch.cmd Survey --status` for local trial counts. After generating the runs and clips, `.\launch.cmd Survey --movie` builds the updated comparison in `out/survey/P10-SR-Survey-100.mp4`.
+
+### Earlier demonstration · Open-ground sampling · Take 03
 
 https://github.com/user-attachments/assets/1542d314-903f-4aa0-917c-74a6508dd1a0
 

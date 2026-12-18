@@ -34,9 +34,10 @@ def movie_file(tool,seed):
 
 class Sheet:
     """Build a video filter graph. Keep long telemetry expressions off the Windows command line."""
-    def __init__(self,w,h):
+    def __init__(self,w,h,frames=len(FRAMES)):
         self.inputs = []
-        self.graph = [f"color=c=0x{BG}:s={w}x{h}:r=20:d={len(FRAMES)/20}[v0]"]
+        self.frames = frames
+        self.graph = [f"color=c=0x{BG}:s={w}x{h}:r=20:d={frames/20}[v0]"]
         self.styles = []
         self.fonts = (Path(os.environ["WINDIR"])/"Fonts").as_posix().replace(":",r"\:")
 
@@ -62,7 +63,7 @@ class Sheet:
         if w>0:
             self.styles.append(f"drawbox=x={x}:y={y}:w={w}:h={h}:color=0x{color}:t=fill{when}")
 
-    def save(self,name,slow=False):
+    def save(self,name,slow=False,*,extra_frames=0):
         encoder = os.environ.get("FFMPEG_EXE") or shutil.which("ffmpeg")
         if not encoder:
             encoder = next((ROOT.parent/"video-tools/imageio_ffmpeg/binaries").glob("ffmpeg*.exe"),None)
@@ -74,7 +75,7 @@ class Sheet:
         self.graph.append(f"[v{len(self.inputs)}]"+",".join(self.styles)+",format=yuv420p[final]")
         target = ROOT/name
         temp = target.with_suffix(".partial.mp4")
-        with tempfile.TemporaryDirectory(dir=ROOT) as d:
+        with tempfile.TemporaryDirectory(dir=target.parent) as d:
             script = Path(d)/"filter.txt"
             script.write_text(";\n".join(self.graph),encoding="utf-8")
             args = [a for src in self.inputs for a in ("-i",str(src))]
@@ -84,7 +85,7 @@ class Sheet:
                             "-threads","6","-movflags","+faststart",str(temp)],check=True,
                             stdout=subprocess.PIPE,text=True)
             counts = [int(s[6:]) for s in process.stdout.splitlines() if s.startswith("frame=")]
-            if not counts or counts[-1]!=len(FRAMES)+(138 if slow else 0):
+            if not counts or counts[-1]!=self.frames+extra_frames+(138 if slow else 0):
                 raise ValueError("Incomplete video. Check all input durations and frame rates.")
         temp.replace(target)
         print("Exported", target)

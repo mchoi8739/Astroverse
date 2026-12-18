@@ -2,7 +2,11 @@
 
 [Surface exploration](../README.md) · [Roadmap](../../../docs/roadmap.md) · [Setup](../../../docs/setup.md) · [Research log](../../../docs/log/README.md)
 
-**Can a rover drive ten metres and stop reliably in lunar gravity?**
+## Current experiment · Three collectors on 100 matched packings
+
+See the [survey results and energy model](survey.md), [updated comparison movie procedure](survey.md#comparison-movie) and [mission progress](progress.md). Use `.\launch.cmd Survey --status` to check run counts. This sampling study includes 300 attempts across Talon, Sweep and the hybrid.
+
+### Earlier design studies
 
 [Compare Talon + Sweep against all nine earlier tools](hybrid.md). Run `.\launch.cmd Hybrid --seeds 731 732 733` for the three matched trials. In the recorded close-up, watch the brush sweep back through the open claw, then follow both drives as the claw closes.
 
@@ -89,7 +93,7 @@ In Isaac Sim, choose **File → Open** and select `out/P10_Track.usda`. Switch t
 
 ## Remaining milestones
 
-The flat driving prototype covers steps 1–5. The wider roadmap still calls for a chase camera and a slope comparison. Record ground speed and wheel angular speeds on both courses to compare travel time, slip and stopping distance.
+The flat driving prototype covers steps 1–5. The [progress record](progress.md) separates those driving tests from the sampling study. Next, record ground speed and wheel angular speeds on level and sloped courses with the payload aboard. The lander route, closure checks and end-to-end delivery test remain open.
 
 ---
 

@@ -30,6 +30,8 @@ def movie(app, vp, timeline, stage, study=None):
         from scoop_render import CLIPS, STUDY_CAM
         vp.camera_path = STUDY_CAM
         clips = ((0,100),) if stage.GetRootLayer().customLayerData.get("bench") else CLIPS
+        if stage.GetRootLayer().customLayerData.get("surveyCut"):
+            clips = (CLIPS[1],)
         frames = [f for a,b in clips for f in range(a,b)]
         cuts = {a for a,b in clips}
         count = len(frames)

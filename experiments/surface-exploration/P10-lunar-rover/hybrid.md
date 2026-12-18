@@ -4,6 +4,8 @@
 
 **Does adding a brush to a claw improve sample return?** With both drives active the hybrid delivered 75.19 g per attempt over three matched packings. The original Talon averaged 73.29 g. The hybrid lost 14.90 g relative to Talon on seed 731, gained 17.64 g on 732 and gained 2.97 g on 733. The original Sweep still led in rock mass. This small sample leaves the choice of hardware open.
 
+The [100-packing follow-up](survey.md) compares the three finalists on more packings, including early load stops and estimated electrical input.
+
 ## Two drives on one wrist
 
 The [hybrid design](finger_tools.py) keeps the 120 mm pan, fork, five lower teeth and four Talon hooks. The old brush bar would obstruct the closing claw. The new brush hangs from a higher shaft with five narrow struts. Each ends in two rigid tips. Three struts move between the hooks and two pass outside them.

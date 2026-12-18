@@ -29,7 +29,7 @@ STEPS = [
 ]
 
 
-def run(app, stage, gui, trial=None, held_open=False, disable=None):
+def run(app, stage, gui, trial=None, held_open=False, disable=None, survey=None):
     import omni.physx
     from pxr import PhysxSchema, PhysicsSchemaTools, UsdPhysics, UsdGeom
     from sr_drive import Rig, CUTOFF
@@ -86,7 +86,9 @@ def run(app, stage, gui, trial=None, held_open=False, disable=None):
     peak, tick = 0., 0
     prev_a = prev_p = 0.
     history = []
-    if gui:
+    if survey:
+        survey.bind(simulation,rig,active,parts,radii)
+    elif gui:
         from collect_view import View
         view = View(app)
     else:
@@ -98,6 +100,8 @@ def run(app, stage, gui, trial=None, held_open=False, disable=None):
                      for t in ("Soil","Rock"))
 
     def inspect():
+        if survey:
+            return survey.inspect(touched)
         tin = rig.poses[CHASSIS].GetLocalTransformation().GetInverse()
         scoop = rig.poses[BUCKET].GetLocalTransformation().GetInverse()
         inside, captured = set(), set()
@@ -140,7 +144,11 @@ def run(app, stage, gui, trial=None, held_open=False, disable=None):
                 if active and not held_open:
                     active.command(label,t,disable)
                 simulation.update_simulation(1/HZ,tick/HZ)
-                simulation.update_transformations(True,True,True,False)
+                if survey:
+                    simulation.update_transformations(False,False,False,False)
+                    survey.sample(a,pitch,speed)
+                else:
+                    simulation.update_transformations(True,True,True,False)
                 tick += 1
                 guard.check(rig.poses[BUCKET].GetLocalTransformation() *
                             rig.poses[BOOM].GetLocalTransformation().GetInverse(),label)
@@ -172,12 +180,20 @@ def run(app, stage, gui, trial=None, held_open=False, disable=None):
                     force += sum(abs(data[j].impulse[2]) for j in range(start,start+h.num_contact_data))*HZ
                 peak = max(peak,force)
                 if force > CUTOFF:
+                    if survey:
+                        survey.finish("overload",peak,label)
+                        return
                     raise RuntimeError(f"Tool overload at {label} {tick/HZ:.3f}s: {force:.2f} N, "
                                        f"tip={rig.pose()[3]}, touched={len(touched)}")
+                # The survey inspects touched IDs at the same scoring ticks as a full take.
+                # Outside the trace phases only the final diagnostic sample is needed.
+                if survey and label not in ("LIFT","TRANSFER","FOLD","HOLD","VERIFY") and i!=count-1:
+                    continue
                 if i%12==0 or i==count-1 or label=="VERIFY":
                     captured, inside = inspect()
                     if label=="LIFT":
-                        lifted |= {k for k in captured & touched if parts[k][0].Get()[2] > .29}
+                        lifted |= {k for k in captured & touched if
+                                   (survey.heights[k] if survey else parts[k][0].Get()[2]) > .29}
                     if label=="TRANSFER":
                         carried |= captured & lifted
                     if label in ("FOLD","HOLD"):
@@ -186,7 +202,7 @@ def run(app, stage, gui, trial=None, held_open=False, disable=None):
                         retained &= inside
                 if gui and tick%6==0:
                     view.draw(label,tick/HZ,rig.pose(),masses(captured),masses(inside & delivered),force)
-                elif not gui and tick%6==0:
+                elif not gui and not survey and tick%6==0:
                     take.sample()
             prev_a,prev_p = goal_a,goal_p
             pos, actual, curl, tip = rig.pose()
@@ -225,6 +241,9 @@ def run(app, stage, gui, trial=None, held_open=False, disable=None):
                 summary["mechanism"] = active.report()
             summary["shallow_cut"] = relief
             summary["both_materials"] = all(masses(final))
+        if survey:
+            survey.finish("complete",peak,label,summary)
+            return
         (output/name).write_text(json.dumps(summary,indent=2), encoding="utf-8")
         tin = rig.poses[CHASSIS].GetLocalTransformation().GetInverse()
         for key in sorted(delivered):
@@ -242,7 +261,7 @@ def run(app, stage, gui, trial=None, held_open=False, disable=None):
         simulation.reset_simulation()
 
 
-def main(app, gui, trial=None, held_open=False, disable=None):
+def main(app, gui, trial=None, held_open=False, disable=None, survey=None):
     import omni.usd
     from sr_model import OUT
     ctx = omni.usd.get_context()
@@ -253,7 +272,7 @@ def main(app, gui, trial=None, held_open=False, disable=None):
         app.update()
     stage = ctx.get_stage()
     stage.SetEditTarget(stage.GetSessionLayer())
-    run(app,stage,gui,trial,held_open,disable)
+    run(app,stage,gui,trial,held_open,disable,survey)
 
 
 if __name__ == "__main__":
