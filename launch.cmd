@@ -1,6 +1,8 @@
 @echo off
 setlocal
 cd /d "%~dp0"
+if /i "%~1"=="Lunar" goto lunar
+if /i "%~1"=="Regolith" goto regolith
 if /i "%~1"=="SR" goto sr
 if /i "%~1"=="Rover" goto rover
 if not defined ISAACSIM_PATH set "ISAACSIM_PATH=C:\isaacsim"
@@ -27,4 +29,12 @@ exit /b %errorlevel%
 
 :sr
 call "%~dp0experiments\surface-exploration\P10-lunar-rover\sample-return.cmd" %2 %3 %4
+exit /b %errorlevel%
+
+:regolith
+call "%~dp0experiments\surface-exploration\P10-lunar-rover\regolith.cmd" %2 %3 %4
+exit /b %errorlevel%
+
+:lunar
+call "%~dp0experiments\surface-exploration\P10-lunar-rover\lunar.cmd" %2
 exit /b %errorlevel%

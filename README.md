@@ -6,6 +6,8 @@ A personal lab for space physics and robotics with NVIDIA Warp, OpenUSD and Isaa
 
 ## Project catalog
 
+**[P10-SR · Collect lunar soil and rocks](experiments/surface-exploration/P10-lunar-rover/regolith.md)** — Run `.\launch.cmd Lunar` for a 65-second RTX replay or `.\launch.cmd Regolith` to run the contact experiment with live mass readings.
+
 **[P10-SR · Sampling arm](experiments/surface-exploration/P10-lunar-rover/sample-return.md)** — Run `.\launch.cmd SR` for a live arm cycle in Isaac Sim. Watch the scoop contact the pad, withdraw and tip above a bin. Press **G** to replay.
 
 Start with the [four-metre drop](docs/gravity.md) or drive the [P10 lunar rover](experiments/surface-exploration/P10-lunar-rover/README.md) on a flat 10 m course. The other 19 projects are planned.

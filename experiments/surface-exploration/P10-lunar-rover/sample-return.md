@@ -4,6 +4,8 @@
 
 ## Run the demonstration
 
+For loose material, an open hopper and a recorded RTX view, run the [separate collection experiment](regolith.md). It uses an extended wrist range and a different set of hull colliders.
+
 Use a configured Windows checkout with [Isaac Sim 6.2](../../../docs/setup.md). From the repository root in PowerShell, run one command at a time.
 
 ```powershell

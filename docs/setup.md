@@ -20,6 +20,11 @@ From left to right, the blue, orange and white spheres represent Earth, Mars and
 | Test rover physics without a window | `.\launch.cmd Rover --check` |
 | Run the [P10-SR arm demonstration](../experiments/surface-exploration/P10-lunar-rover/sample-return.md) | `.\launch.cmd SR` |
 | Verify a full payload in P10-SR | `.\launch.cmd SR --check --payload 1` |
+| Watch the [granular collection experiment](../experiments/surface-exploration/P10-lunar-rover/regolith.md) with live measurements | `.\launch.cmd Regolith` |
+| Verify collection and record a fresh take at 20 Hz | `.\launch.cmd Regolith --check` |
+| Watch the latest successful take with RTX materials and moving cameras | `.\launch.cmd Lunar` |
+| Export four 1600 × 900 PNG frames from that take | `.\launch.cmd Lunar --stills` |
+| [Export the current scene to an MP4](../experiments/surface-exploration/P10-lunar-rover/regolith.md) with FFmpeg | `.\launch.cmd Lunar --video` |
 | Generate both scenes | `.\.venv\Scripts\python.exe gravity.py` |
 | Select the CPU | `.\.venv\Scripts\python.exe gravity.py --device cpu` |
 | Select the GPU | `.\.venv\Scripts\python.exe gravity.py --device cuda:0` |

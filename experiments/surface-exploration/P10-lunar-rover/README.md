@@ -4,6 +4,8 @@
 
 **Can a rover drive ten metres and stop reliably in lunar gravity?**
 
+Try [scooping soil and rock chips](regolith.md) from a finite granular bed. Run `.\launch.cmd Regolith` to see the live physics or `.\launch.cmd Lunar` for the recorded RTX close-ups.
+
 Run `.\launch.cmd SR` to try the [P10-SR sampling arm](sample-return.md) for the [rock and regolith sample-return mission](mission.md). See the [component and motor budgets](budgets.md) for its sizing estimates. The separate flat-track prototype below still uses the original 44 kg model.
 
 Review the [placement analysis](stability.md) and [mass properties, wheel loads and tipping results](stability-results.md) before fitting the battery and sample bins.
