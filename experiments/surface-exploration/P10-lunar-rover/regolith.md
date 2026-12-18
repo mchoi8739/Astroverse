@@ -2,6 +2,8 @@
 
 For the alternative end effectors and matched trials, see [Five sampling tools](scoops.md). The commands below keep the original open scoop.
 
+The original small rigid bodies represent centimeter-scale parcels. A [separate Talon replay](fines.md) resolves freely moving fine grains, sand and rocks. Its results use a different bed and solver.
+
 [Project](README.md) · [Setup](../../../docs/setup.md) · [Original arm](sample-return.md) · [Mission](mission.md) · [Log](../../../docs/log/2026-12-17.md)
 
 Run one command at a time from the repository root in PowerShell. Close the viewer before overwriting its USD file. All output in `out/` is disposable.

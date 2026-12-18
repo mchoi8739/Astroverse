@@ -2,7 +2,13 @@
 
 A personal lab for space physics and robotics with NVIDIA Warp, OpenUSD and Isaac Sim.
 
-## P10-SR · Fixed and adaptive Talon
+## P10-SR · Loose sand, fines and rock
+
+[Watch the cut](experiments/surface-exploration/P10-lunar-rover/fines.md#watch-the-cut) · [Particle model and results](experiments/surface-exploration/P10-lunar-rover/fines.md) · [Rover progress](experiments/surface-exploration/P10-lunar-rover/progress.md)
+
+The new GPU replay resolves 333,753 particles against the recorded Talon motion. A single illustrative transfer retained 517 sand grains, 13 fine grains and one rock. The previous controller study remains separate.
+
+### Fixed and adaptive Talon
 
 [Controller comparison](experiments/surface-exploration/P10-lunar-rover/adaptive.md) · [Rover progress](experiments/surface-exploration/P10-lunar-rover/progress.md) · [Reproduce the comparison movie](experiments/surface-exploration/P10-lunar-rover/adaptive.md#comparison-movie)
 

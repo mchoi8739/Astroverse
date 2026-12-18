@@ -1,6 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
+if /i "%~1"=="Fines" goto fines
 if /i "%~1"=="Talon" goto talon
 if /i "%~1"=="Survey" goto survey
 if /i "%~1"=="Hybrid" goto hybrid
@@ -62,4 +63,8 @@ exit /b %errorlevel%
 
 :talon
 ".venv\Scripts\python.exe" -B "experiments\surface-exploration\P10-lunar-rover\talon_study.py" %*
+exit /b %errorlevel%
+
+:fines
+".venv\Scripts\python.exe" -B "experiments\surface-exploration\P10-lunar-rover\fines.py" %2
 exit /b %errorlevel%

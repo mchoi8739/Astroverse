@@ -32,6 +32,9 @@ def movie(app, vp, timeline, stage, study=None):
         clips = ((0,100),) if stage.GetRootLayer().customLayerData.get("bench") else CLIPS
         if stage.GetRootLayer().customLayerData.get("surveyCut"):
             clips = (CLIPS[1],)
+        if stage.GetRootLayer().customLayerData.get("resolvedGrains"):
+            from fines_view import SHOTS
+            clips = [(start,end) for start,end,_ in SHOTS]
         frames = [f for a,b in clips for f in range(a,b)]
         cuts = {a for a,b in clips}
         count = len(frames)

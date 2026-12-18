@@ -60,6 +60,10 @@ def simulate(app,capture,jobs):
             np.save(self.path/"contact.npy",np.asarray(self.samples))
             super().finish(status,peak,phase,summary)
 
+    if jobs==["fines"]:
+        from fines import motion
+        motion(app,Trial)
+        return
     if jobs[:1]==["clips"]:
         from talon_clips import record
         record(app,Trial,jobs[1:])

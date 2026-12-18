@@ -6,6 +6,8 @@
 
 ## Results
 
+Follow-up · [Loose sand and fine grains](fines.md) follows the measured adaptive motion on seed 731 with a new particle model. The original 100 pairs below are unchanged.
+
 **Load stops fell from 22 to 12. Mixed returns rose from 76 to 77.** In 15 packings the adaptive controller succeeded where fixed commands missed a mixed sample. In 14 others it lost a previously successful mixture. The evidence favors feedback for avoiding interruptions. We retain fixed Talon as the efficiency reference and keep feedback available as an experimental mode.
 
 | Outcome across 100 attempts | Fixed | Adaptive |

@@ -192,7 +192,9 @@ def terrain(stage, materials, bind):
     faces = np.stack([k,k+1,k+size,k+1,k+size+1,k+size], axis=-1)
     uv = surface_uv(x,y,z)
     bind(mesh(stage, "/World/Mare", np.stack([x,y,z],axis=2), faces, uv, normals), materials["Mare"])
-    fines(stage,grid,materials["Mare"],bind)
+    resolved = stage.GetRootLayer().customLayerData.get("resolvedGrains",False)
+    if not resolved:
+        fines(stage,grid,materials["Mare"],bind)
 
     # Batch angular scree by finish to avoid thousands of individual draw calls.
     for batch in range(6):
@@ -207,6 +209,8 @@ def terrain(stage, materials, bind):
         dcut = np.hypot(px-1.06,py)
         radius *= .14+.86*np.clip((dcut-.14)/.19,0,1)
         keep = ~((abs(abs(py)-.55)<.108)&(abs(px)<.75))
+        if resolved:
+            keep &= dcut>.265
         xyz = np.stack([px, py, pz], axis=1)[keep]
         base, f = stone(rng)
         n = len(xyz)

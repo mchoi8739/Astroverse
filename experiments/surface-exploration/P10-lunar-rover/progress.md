@@ -16,6 +16,7 @@
 | Combined collector | [Talon + Sweep](hybrid.md) | Added two independent drives, a tenth tool and nine same-hardware control trials. |
 | Energy and reliability | [100 matched packings](survey.md) | Compared three finalists on 300 attempts including load stops. The first three seeds are part of the 100. |
 | Contact feedback | [Fixed and adaptive Talon](adaptive.md) | Replayed the 100 original Talon cases and ran 100 paired adaptive cuts. Preserved the 15 N stop and tracked mixed returns separately. |
+| Grain transport | [Sand, fines and rock](fines.md) | Tested two contact laws on the same 333,753 bodies with the recorded Talon motion. Tracked fine and coarse material separately through the bin check. |
 
 ## Current decision
 
@@ -23,6 +24,7 @@ Use Talon as the selected collector. In [200 paired attempts](adaptive.md#result
 
 ## Open verification
 
+- [ ] Measure cohesion and friction on graded simulant. Test finer distributions and feed the material reaction back to the arm before comparing controls again.
 - [ ] Separate boom relief from claw delay and test on fresh packings. Investigate the nine lost rock returns. Measure recovery cost after a stop.
 - [ ] Measure motor current and gearbox losses on hardware. Check high-load transients and calibrate the particle model against a regolith simulant.
 - [ ] Test repeated cuts into a disturbed surface. Retain 200 g of soil and 50 g of chips per site. Confirm three labelled bins close and remain isolated.

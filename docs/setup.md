@@ -38,6 +38,9 @@ From left to right, the blue, orange and white spheres represent Earth, Mars and
 | Compare [fixed and adaptive Talon](../experiments/surface-exploration/P10-lunar-rover/adaptive.md) after `Survey --prepare` | `.\launch.cmd Talon --run --workers 4` |
 | Check Talon progress or validate both controllers | `.\launch.cmd Talon --status` or `.\launch.cmd Talon --report` |
 | Reproduce the Talon clips and assemble the comparison | `.\launch.cmd Talon --clips` then `.\launch.cmd Talon --movie` |
+| Record the [granular replay](../experiments/surface-exploration/P10-lunar-rover/fines.md) boundary motion from adaptive Talon 731 | `.\launch.cmd Fines --motion` |
+| Run the two Warp contact models on CUDA and trace material IDs | `.\launch.cmd Fines --solve`, `.\launch.cmd Fines --control`, then `.\launch.cmd Fines --audit` |
+| Export the new RTX footage and comparison | `.\launch.cmd Fines --render` then `.\launch.cmd Fines --movie` |
 | Watch the latest successful take with RTX materials and moving cameras | `.\launch.cmd Lunar` |
 | Export eight 1600 × 900 PNG frames including the open cut and downward pour | `.\launch.cmd Lunar --stills` |
 | [Export the current scene to an MP4](../experiments/surface-exploration/P10-lunar-rover/regolith.md) with FFmpeg | `.\launch.cmd Lunar --video` |

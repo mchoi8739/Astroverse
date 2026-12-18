@@ -2,7 +2,11 @@
 
 [Surface exploration](../README.md) · [Roadmap](../../../docs/roadmap.md) · [Setup](../../../docs/setup.md) · [Research log](../../../docs/log/README.md)
 
-## Current experiment · Adaptive Talon
+## Current experiment · Sand, fine grains and rock
+
+The [granular replay](fines.md) replaces centimeter-scale soil parcels with 300,012 sand grains and 33,638 fine grains alongside 103 rocks. A paired GPU calculation tests whether a weak attraction changes fine-grain transport. The [movie](fines.md#watch-the-cut) shows both beds, the gaps between the teeth and the retained grains in the bin.
+
+## Talon control study
 
 Talon is the selected collector. We replayed fixed commands and tested load feedback on the same 100 particle packings. See [paired results and controller settings](adaptive.md), [comparison video](adaptive.md#comparison-movie) and [mission progress](progress.md). Use `.\launch.cmd Talon --status` to check both run counts.
 
@@ -33,12 +37,13 @@ The [Windows launcher](../../../launch.cmd) builds scenes with the repository's 
 | Size the rover | Python 3.12.16, NumPy 2.5.5 | [Sizing](sizing.py) estimates mass, torque and power. [Stability analysis](stability.py) computes the centre of mass, inertia tensor and tipping margins for different battery and bin positions. |
 | Build the scene | OpenUSD (`usd-core` 26.11, `pxr`) | The [rover model](sr_model.py) and [sampling scene](regolith.py) use `UsdGeom` and `UsdPhysics` to define geometry, masses, joints and collision shapes. |
 | Simulate motion | NVIDIA Isaac Sim, PhysX (`omni.physx`) | PhysX runs on the CPU at 60 Hz for the [flat track](drive.py) and 120 Hz for the [arm](sr_drive.py) and [sampling run](collect.py). Contact reports track wheel loads and scoop contact with soil and rock chips. |
+| Resolve smaller grains | NVIDIA Warp 1.20.1, CUDA | [Granular contacts](fines_kernels.py) use spatial grids and moving boundaries at 3,840 Hz. The smaller particles follow their own trajectories. |
 | Drive and inspect | Omniverse Kit, `carb.input`, `omni.ui`, `omni.timeline` | The [driver](controls.py) handles keyboard input and camera changes. The [sampling display](collect_view.py) shows scoop load, contact force and bin contents. |
 | Render the replay | OpenUSD `UsdShade` and `UsdLux`, NVIDIA RTX | The [recorder](regolith_replay.py) saves body positions and orientations at 20 Hz. The [RTX viewer](lunar_view.py) renders this motion with [procedural textures](lunar_ground.py), [lighting and cameras](lunar_look.py). |
 | Export video | FFmpeg 7.1 with `libx264` | The video, bench and montage commands use FFmpeg to encode RTX frames and compose comparisons. Our [export setup](regolith.md#export-a-movie) uses the executable supplied by `imageio-ffmpeg` 0.6.0. |
 | Check the results | Python `unittest`, NumPy, OpenUSD | [Regression tests](regolith.md#regression-tests) cover the model and scoop motion. The [replay audit](audit_open.py) measures particle displacement and checks that the fork and scoop clear the chassis. |
 
-See the [Windows setup guide](../../../docs/setup.md) for `uv` and `pip` commands. The shared [requirements file](../../../requirements.txt) also pins NVIDIA Warp for the [free-fall experiment](../../../gravity.py). P10 does not import Warp directly.
+See the [Windows setup guide](../../../docs/setup.md) for `uv` and `pip` commands. The [requirements file](../../../requirements.txt) pins NVIDIA Warp for the [free-fall experiment](../../../gravity.py) and the new granular solver.
 
 ## Drive the rover
 
