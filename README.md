@@ -1,5 +1,13 @@
 # Astroverse
 
+**P10-SR · Lunar sampling**
+
+https://github.com/user-attachments/assets/5125ac16-ca28-4600-83fc-86e28a11fd28
+
+[Download the 1080p replay](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-take-01/P10-SR-Lunar.mp4) · [How the experiment works](experiments/surface-exploration/P10-lunar-rover/regolith.md)
+
+This first take shows the scoop passing through the boom during unloading at 00:48. Use it to inspect the interference.
+
 A personal lab for space physics and robotics with NVIDIA Warp, OpenUSD and Isaac Sim.
 
 [20-project roadmap](docs/roadmap.md) · [Setup and launch](docs/setup.md) · [Gravity experiment](docs/gravity.md) · [Research log](docs/log/README.md) · [Recording workflow](AGENTS.md)
