@@ -4,6 +4,8 @@
 
 **Which tool returns the most material per attempt?** On three matched packings the toothed bucket returned 30.52 g per attempt. It beat the original scoop on all three and brought back both soil and rock on two. The rake returned the largest single sample but stopped twice under load. These results describe this model and these packings.
 
+The [powered collector study](fingers.md) compares these runs with three interdigitating tools and a sweeper. Its launcher writes to a separate directory.
+
 ## Reproduce the study
 
 Use the [Windows setup](../../../docs/setup.md) and run from the repository root. The default [open-ground commands](regolith.md) and their original files stay separate. Watch the wrist and cutting edge in the Isaac Sim window during playback, then check what reaches the first bin.

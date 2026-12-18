@@ -67,6 +67,9 @@ def audit(scene, take, report, *, comparison=False):
     if report.get("tool") == "gate":
         from scoop_tools import GATE
         links.append(("gate",GATE))
+    if "mechanism" in report:
+        from finger_tools import DRIVES
+        links.extend((d.name,d.body) for d in DRIVES[report["tool"]])
     for name,link in links:
         obj = UsdGeom.Xformable(take.GetPrimAtPath(link))
         centres,sizes = _solids(scene,link)

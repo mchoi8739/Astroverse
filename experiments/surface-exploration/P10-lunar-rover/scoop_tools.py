@@ -13,10 +13,19 @@ SLIDE = sr.ROOT + "/ShutterDrive"
 S = sr.BUCKET + "/"
 
 
-def folder(tool, seed, relief=False):
+def folder(tool, seed, relief=False, held_open=False):
+    if held_open and (relief or tool in TOOLS):
+        raise ValueError("Use the open control only with standard powered tools")
     if tool not in TOOLS:
-        raise ValueError(tool)
-    return (ROOT/"relief" if relief else ROOT) / str(int(seed)) / tool
+        import finger_tools
+        if tool not in finger_tools.TOOLS:
+            raise ValueError(tool)
+        base = finger_tools.ROOT
+    else:
+        base = ROOT
+    if held_open:
+        base = base/"open"
+    return (base/"relief" if relief else base) / str(int(seed)) / tool
 
 
 def section(stage, liner, name, outline, y0, y1, color=sr.METAL):
@@ -90,7 +99,10 @@ def hood(stage, liner):
 
 def build(tool, seed=reg.SEED):
     if tool not in TOOLS:
-        raise ValueError(tool)
+        import finger_tools
+        if tool not in finger_tools.TOOLS:
+            raise ValueError(tool)
+        return finger_tools.build(tool, seed)
     stage = reg.build(seed)
     if tool != "original":
         liner = UsdShade.Material.Get(stage, "/World/ScoopLiner")
@@ -107,8 +119,8 @@ def captures(tool, u, v, w):
     return .031 < u < .100 and abs(v) < .054 and -.021 < w < .026
 
 
-def generate(tool, seed, relief=False):
-    path = folder(tool, seed, relief)
+def generate(tool, seed, relief=False, held_open=False):
+    path = folder(tool, seed, relief, held_open)
     path.mkdir(parents=True, exist_ok=True)
     stage = build(tool, seed)
     if relief:

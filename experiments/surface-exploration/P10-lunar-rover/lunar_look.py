@@ -131,12 +131,16 @@ def hardware(stage, mats):
         finish = "Titanium"
         for tokens, label in (("Side Rail Wing Head Panel ArmMount Beam AftDeck", "Ceramic"),
                               ("Gear Stripe Strip ShoulderCap WristCap Band Hub Foot Battery", "Amber"),
-                              ("Lip Blade Heel Rim Bolt Guide Pivot Left Right Tooth Tine", "Alloy"),
+                              ("Lip Blade Heel Rim Bolt Guide Pivot Left Right Tooth Tine Toe", "Alloy"),
                               ("Optic Lamp Light", "Lens"),
                               ("Visor Drive Bezel Axle Vent Housing Opening Conduit", "Carbon"),
                               ("Tyre Tread", "Dust")):
             if any(token in name for token in tokens.split()):
                 finish = label
+        if name.startswith(("Finger","Cover","ArmL","ArmR")):
+            finish = "Amber"
+        if name.startswith(("Bristle","BandTip")):
+            finish = "Carbon"
         if prim.IsA(UsdGeom.Cube):
             rounded(stage, prim)
         bind(prim, mats[finish])

@@ -6,5 +6,5 @@ Entries use the local date of the work so that each run can be read in its origi
 
 | Date | Topics |
 | --- | --- |
-| [2026-12-18](2026-12-18.md) | Libraries and tools used by the [P10 lunar rover](../../experiments/surface-exploration/P10-lunar-rover/README.md#libraries-and-tools) |
+| [2026-12-18](2026-12-18.md) | [P10 rover toolchain](../../experiments/surface-exploration/P10-lunar-rover/README.md#libraries-and-tools), CPU and GPU PhysX timings, five reference sampling tools, three interdigitating designs and a powered sweep arm |
 | [2026-12-17](2026-12-17.md) | Project launch, Windows setup and recovery, Warp and PhysX free fall, visual checks, recorder workflow, English documentation, gravity controls and the [20-project roadmap](../roadmap.md) |

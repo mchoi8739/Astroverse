@@ -32,15 +32,22 @@ def study_camera(stage):
         "Pour": ((.145,-.240,.490), 52),
         "Bin": ((.026,-.035,.337), 48),
     }
+    powered = stage.GetRootLayer().customLayerData.get("activeTool")
+    if powered:
+        # Raise the view over the moving jaws and show the throat during the cut.
+        offsets["Tool"] = ((.241,-.183,.203), 36)
+        offsets["Cut"] = ((.266,-.193,.260), 41)
+        offsets["Lift"] = ((.235,-.158,.253), 40)
     bucket = UsdGeom.Xformable(stage.GetPrimAtPath(sr.BUCKET))
     chassis = UsdGeom.Xformable(stage.GetPrimAtPath(sr.CHASSIS))
     for (_, name), (start,end) in zip(SHOTS,CLIPS):
         delta, mm = offsets[name]
         for f in range(start,end):
             if name in ("Tool", "Cut", "Lift"):
-                target = bucket.GetLocalTransformation(f).Transform(Gf.Vec3d(.052,0,.003))
+                local = (.064,0,.022) if powered else (.052,0,.003)
+                target = bucket.GetLocalTransformation(f).Transform(Gf.Vec3d(*local))
                 if name == "Cut":
-                    target += Gf.Vec3d(.024,0,-.004)
+                    target += Gf.Vec3d(.016,0,-.012) if powered else Gf.Vec3d(.024,0,-.004)
             else:
                 z = .628 if name=="Pour" else .475
                 target = chassis.GetLocalTransformation(f).Transform(Gf.Vec3d(BIN_X,0,z-.42))

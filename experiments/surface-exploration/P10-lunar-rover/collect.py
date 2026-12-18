@@ -29,7 +29,7 @@ STEPS = [
 ]
 
 
-def run(app, stage, gui, trial=None):
+def run(app, stage, gui, trial=None, held_open=False):
     import omni.physx
     from pxr import PhysxSchema, PhysicsSchemaTools, UsdPhysics, UsdGeom
     from sr_drive import Rig, CUTOFF
@@ -66,6 +66,11 @@ def run(app, stage, gui, trial=None):
     scoop_id = PhysicsSchemaTools.sdfPathToInt(BUCKET)
     tools = {scoop_id}
     slide = None
+    active = None
+    if stage.GetRootLayer().customLayerData.get("activeTool"):
+        from finger_control import FingerControl
+        active = FingerControl(stage,tool)
+        tools.update(active.ids)
     if tool == "gate":
         door = stage.GetPrimAtPath(GATE)
         PhysxSchema.PhysxContactReportAPI.Apply(door).CreateThresholdAttr(0)
@@ -132,11 +137,15 @@ def run(app, stage, gui, trial=None):
                 rig.write(a, pitch-a+BIAS)
                 if slide is not None:
                     slide.Set(shutter_target(label,t))
+                if active and not held_open:
+                    active.command(label,t)
                 simulation.update_simulation(1/HZ,tick/HZ)
                 simulation.update_transformations(True,True,True,False)
                 tick += 1
                 guard.check(rig.poses[BUCKET].GetLocalTransformation() *
                             rig.poses[BOOM].GetLocalTransformation().GetInverse(),label)
+                if active:
+                    active.measure(label)
                 if slide is not None:
                     frame = rig.poses[BUCKET].GetLocalTransformation().GetInverse()
                     offset = (shutter.GetLocalTransformation()*frame).ExtractTranslation()-ANCHOR
@@ -151,6 +160,8 @@ def run(app, stage, gui, trial=None):
                     if not h.num_contact_data or (h.actor0 not in tools and h.actor1 not in tools):
                         continue
                     other = int(h.actor1 if h.actor0 in tools else h.actor0)
+                    if other in tools:
+                        raise RuntimeError(f"Tool self-contact at {label} step {tick}")
                     if other == boom_id:
                         raise RuntimeError(f"Boom contact with scoop at {tick/HZ:.3f} s")
                     if other == hull_id:
@@ -187,6 +198,8 @@ def run(app, stage, gui, trial=None):
                                 peak_N=peak, inside=sorted(inside)))
             if trial:
                 history[-1]["in_scoop"] = sorted(captured)
+                if active:
+                    history[-1].update(active.snapshot())
                 if slide is not None:
                     history[-1]["shutter_travel_mm"] = travel*1000
             print(f"RUN {label} t={tick/HZ:.2f} x={pos[0]:.3f} z={pos[2]:.3f} "
@@ -205,6 +218,9 @@ def run(app, stage, gui, trial=None):
         print("Wrist",summary["wrist"],flush=True)
         if trial:
             summary["tool"] = tool
+            if active:
+                summary["held_open"] = held_open
+                summary["mechanism"] = active.report()
             summary["shallow_cut"] = relief
             summary["both_materials"] = all(masses(final))
         (output/name).write_text(json.dumps(summary,indent=2), encoding="utf-8")
@@ -224,7 +240,7 @@ def run(app, stage, gui, trial=None):
         simulation.reset_simulation()
 
 
-def main(app, gui, trial=None):
+def main(app, gui, trial=None, held_open=False):
     import omni.usd
     from sr_model import OUT
     ctx = omni.usd.get_context()
@@ -235,15 +251,16 @@ def main(app, gui, trial=None):
         app.update()
     stage = ctx.get_stage()
     stage.SetEditTarget(stage.GetSessionLayer())
-    run(app,stage,gui,trial)
+    run(app,stage,gui,trial,held_open)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
-    parser.add_argument("--trial", choices=["original","excavator","rake","hood","gate"])
+    parser.add_argument("--trial", help="A named comparison tool, validated by folder()")
     parser.add_argument("--seed", type=int, default=731)
     parser.add_argument("--relief", action="store_true")
+    parser.add_argument("--held-open", action="store_true")
     args = parser.parse_args()
     if args.trial and not args.check:
         parser.error("Comparison trials require --check")
@@ -252,7 +269,8 @@ if __name__ == "__main__":
     app = SimulationApp({"headless": args.check})
     try:
         from scoop_tools import folder
-        main(app, not args.check, folder(args.trial, args.seed, args.relief) if args.trial else None)
+        trial = folder(args.trial, args.seed, args.relief, args.held_open) if args.trial else None
+        main(app, not args.check, trial, args.held_open)
     except Exception:
         import traceback
         traceback.print_exc()

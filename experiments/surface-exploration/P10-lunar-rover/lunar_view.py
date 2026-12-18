@@ -29,8 +29,9 @@ def movie(app, vp, timeline, stage, study=None):
     if study:
         from scoop_render import CLIPS, STUDY_CAM
         vp.camera_path = STUDY_CAM
-        frames = [f for a,b in CLIPS for f in range(a,b)]
-        cuts = {a for a,b in CLIPS}
+        clips = ((0,100),) if stage.GetRootLayer().customLayerData.get("bench") else CLIPS
+        frames = [f for a,b in clips for f in range(a,b)]
+        cuts = {a for a,b in clips}
         count = len(frames)
         output = study/"Study.mp4"
     temp = output.with_suffix(".partial.mp4")
@@ -100,7 +101,7 @@ def run(app, stills, video, study=None):
     carb.settings.get_settings().set("/app/viewport/grid/enabled", False)
     carb.settings.get_settings().set("/rtx/post/dof/enabled", True)
     vp = get_active_viewport()
-    vp.camera_path = "/World/FilmCam"
+    vp.camera_path = "/World/StudyCam" if study and video else "/World/FilmCam"
     vp.set_texture_resolution((1600,900))
     timeline = omni.timeline.get_timeline_interface()
     timeline.set_looping(True)

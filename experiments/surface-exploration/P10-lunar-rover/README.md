@@ -4,6 +4,8 @@
 
 **Can a rover drive ten metres and stop reliably in lunar gravity?**
 
+[Watch three interdigitating collectors and a powered sweep arm](fingers.md) close without a load, then compare what they deliver on the same slope. Run `.\launch.cmd Fingers --bench` for the unloaded motion or `.\launch.cmd Fingers --seeds 733` for all four collection trials.
+
 [Compare five sampling tools](scoops.md) on the same open slope. The original scoop, toothed bucket, rake, hood and sliding gate use the same arm. Run `.\launch.cmd Scoops --seeds 733` to reproduce the five-way trial, then `.\launch.cmd Scoops --tool excavator --seeds 733 --play` to inspect the bucket.
 
 Try [scooping soil and rock chips](regolith.md) on open ground. Watch the grains scatter as the blade advances, then follow the cutting edge down through the fork above bin 1. Run `.\launch.cmd Regolith` for live physics or `.\launch.cmd Lunar` for the recorded RTX close-ups.
