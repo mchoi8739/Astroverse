@@ -6,6 +6,8 @@
 
 The next design is a [rock and regolith sample-return mission](mission.md). See the [component and motor budgets](budgets.md) for its sizing estimates. The runnable flat-track prototype below still uses the original 44 kg model.
 
+Review the [placement analysis](stability.md) and [mass properties, wheel loads and tipping results](stability-results.md) before fitting the battery and sample bins.
+
 ## Drive the rover
 
 Run this from the [configured Windows checkout](../../../docs/setup.md) in an ordinary PowerShell session.

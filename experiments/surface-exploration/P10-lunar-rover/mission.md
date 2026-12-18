@@ -19,6 +19,8 @@ Start the first simulator run with the original wheel radius, track width and wh
 
 ## Vehicle layout and sample flow
 
+The [placement study](stability.md) specifies a candidate layout. Its [results](stability-results.md) show why an upward tool reaction limits the first cut. Keep the proposed vertical cutoff separate from the horizontal cutting load used below.
+
 Mount a two-axis arm on the front centreline. Use rover yaw for alignment, shoulder pitch for reach and wrist pitch for curling a 150 mL scoop. Select loose chips small enough to fit the opening. Stow the arm during travel. Keep the battery low and the three bins close to the vehicle centre. Use an indexed bin tray with passive closures as a design concept. The drive and latch mechanism still need a detailed design.
 
 1. Photograph the site, inspect the slope, engage all four wheel brakes and open the assigned bin.
