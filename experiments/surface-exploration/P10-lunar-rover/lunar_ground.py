@@ -5,6 +5,8 @@ import zlib
 import numpy as np
 from pxr import Sdf, UsdGeom, Vt
 
+from open_ground import GROUND, elevation
+
 
 def write_texture(path, rgb):
     """Encode a generated RGB8 material map without an imaging dependency."""
@@ -92,6 +94,63 @@ def stone(rng):
     return np.array(pts), np.array(faces)
 
 
+def surface_uv(x, y, z):
+    uv = np.stack([x+.14*z,y-.24*z],axis=2)/(.54+.055*np.hypot(x,y)[:,:,None])**.59
+    return uv + np.stack([.05*np.sin(3*x+y),.06*np.cos(y*4-x)],axis=2)
+
+
+def fines(stage, grid, material, bind):
+    """Interpolate loose soil between nearby parcel centres in the replay only.
+
+    Fade out isolated or airborne clumps. No geometry here exists in the solver.
+    """
+    tracks = [(p.GetAttribute("xformOp:translate"),UsdGeom.Sphere(p).GetRadiusAttr().Get())
+              for p in stage.GetPrimAtPath("/World/Grains").GetChildren() if p.IsA(UsdGeom.Sphere)]
+    radius = np.array([r for _,r in tracks])
+    step = .004
+    x,y = np.meshgrid(np.arange(.69,1.55,step),np.arange(-.41,.41,step))
+    base = elevation(grid,x,y)
+    rows,cols = x.shape
+    k = np.arange(x.size).reshape(x.shape)[:-1,:-1].ravel()
+    faces = np.stack([k,k+1,k+cols,k+1,k+cols+1,k+cols],axis=-1)
+    obj = UsdGeom.Mesh(mesh(stage,"/World/Fines",np.stack([x,y,base],axis=2),
+                            faces,surface_uv(x,y,base)))
+    obj.CreateExtentAttr([(float(x.min()),float(y.min()),-.02),
+                          (float(x.max()),float(y.max()),.13)])
+    obj.SetNormalsInterpolation("vertex")
+    bind(obj.GetPrim(),material)
+    grit = np.random.default_rng(23).normal(0,.00065,base.shape)
+    oy,ox = np.mgrid[-8:9,-8:9].reshape(2,-1)
+    # Sample more often as the tool sweeps through the deposit.
+    frames = sorted(set(range(30,246,10)) | set(range(246,437,2)) |
+                    set(range(440,1306,40)) | {1305})
+    for frame in frames:
+        px,py,pz = np.array([attr.Get(frame) for attr,_ in tracks]).T
+        height = pz-elevation(grid,px,py)
+        keep = (height>0)&(height<.047)
+        radius0 = radius[keep,None]
+        u = np.rint((px[keep]-x[0,0])/step).astype(int)[:,None]+ox
+        v = np.rint((py[keep]-y[0,0])/step).astype(int)[:,None]+oy
+        u = np.clip(u,0,cols-1)
+        v = np.clip(v,0,rows-1)
+        d2 = ((x[v,u]-px[keep,None])**2+(y[v,u]-py[keep,None])**2)/radius0**2
+        # Wide smooth kernels connect the skirts of clumps. Exposed rock
+        # chips and lifted grains keep their own recorded rigid transforms.
+        w = np.maximum(0,1-d2/15)**2*np.clip((.047-height[keep,None])/.013,0,1)
+        value = (height[keep,None]+.72*radius0)*w
+        h = np.zeros_like(base)
+        np.maximum.at(h,(v,u),value)
+        for _ in range(7):
+            h = (4*h+np.roll(h,1,0)+np.roll(h,-1,0)+np.roll(h,1,1)+np.roll(h,-1,1))/8
+        z = base - .0018 + h*1.14 + grit*np.minimum(h/.007,1)
+        gy,gx = np.gradient(z,step)
+        normals = np.stack([-gx,-gy,np.ones_like(z)],axis=2)
+        normals /= np.linalg.norm(normals,axis=2,keepdims=True)
+        for attr, array in ((obj.GetPointsAttr(),np.stack([x,y,z],axis=2)),
+                            (obj.GetNormalsAttr(),normals)):
+            attr.Set(Vt.Vec3fArray.FromNumpy(array.astype(np.float32).reshape(-1,3)),frame)
+
+
 def terrain(stage, materials, bind):
     rng = np.random.default_rng(392)
     # Concentrate samples around the bucket and expand out to the distant skyline.
@@ -103,7 +162,7 @@ def terrain(stage, materials, bind):
     for scale in (32, 16, 8, 4, 2, 1, .5, .25, .125, .0625, .03125, .015625, .0078125):
         z += field(x/scale, y/scale, 256, rng) * scale**.82 * .092 * np.minimum(1, d/scale)
     z += np.maximum(0, d-7)*(.095+.058*np.sin(np.arctan2(y,x)*7))
-    # Pin the drive lane to the pad and blend the compacted bed into the plain.
+    # Keep the distant landscape outside the actual contact patch.
     z *= .61*np.clip((d-1.17)*.88, 0, 1)
     for _ in range(185):
         cx, cy = rng.uniform(-7,7,2)
@@ -116,25 +175,24 @@ def terrain(stage, materials, bind):
         r = np.hypot(x[region]-cx, y[region]-cy)/radius
         z[region] += radius*(.105*np.exp(-((r-1)/.2)**2)-.26*np.maximum(0,1-r*r))
     grit = field(x*27, y*27, 256, rng)*.0028 + field(x*74,y*74,256,rng)*.0018
-    z += grit*.66 - .001
-    rise = np.clip(1-np.hypot(np.maximum(abs(x-1.065)-.215,0),
-                             np.maximum(abs(y)-.18,0))/.24, 0, 1)
-    z = (1-rise)*z+rise*(.049+grit*.35)
-    side = np.clip((abs(y)-.099)/.014,0,1)*np.clip(1-(abs(y)-.12)/.092,0,1)
-    side *= np.clip((.152-abs(x-1.054))/.057,0,1)
-    rear = np.clip((x-1.131)/.014,0,1)*np.clip(1-(x-1.156)/.125,0,1)
-    rear *= np.clip((.223-abs(y))/.106,0,1)
-    z += np.maximum(side*(.048+grit), rear*(.070+grit*1.5))
-    z += .003*np.exp(-((x-.962)/.006)**2)*np.clip((.112-abs(y))/.015,0,1)
+    # Reconstruct the recorded collision surface from its triangle vertices.
+    # No retaining lip, shelf or side ridges are added during rendering.
+    vertices = np.asarray(UsdGeom.Mesh.Get(stage,GROUND).GetPointsAttr().Get())
+    grid = vertices.reshape(-1,len(np.unique(vertices[:,0])),3)
+    near = np.hypot(x-1.10,y)
+    blend = np.clip((.94-near)/.45,0,1)
+    blend = blend*blend*(3-2*blend)
+    z = (z+grit*.66-.001)*(1-blend) + blend*elevation(grid,x,y)
+    stage.RemovePrim(GROUND)
     gy, gx = np.gradient(z, axis, axis)
     normals = np.stack([-gx, -gy, np.ones_like(z)], axis=2)
     normals /= np.linalg.norm(normals, axis=2, keepdims=True)
     size = len(axis)
     k = np.arange(x.size).reshape(x.shape)[:-1,:-1].flatten()
     faces = np.stack([k,k+1,k+size,k+1,k+size+1,k+size], axis=-1)
-    uv = np.stack([x+.14*z,y-.24*z],axis=2)/(.54+.055*d[:,:,None])**.59
-    uv += np.stack([.05*np.sin(3*x+y),.06*np.cos(y*4-x)],axis=2)
+    uv = surface_uv(x,y,z)
     bind(mesh(stage, "/World/Mare", np.stack([x,y,z],axis=2), faces, uv, normals), materials["Mare"])
+    fines(stage,grid,materials["Mare"],bind)
 
     # Batch angular scree by finish to avoid thousands of individual draw calls.
     for batch in range(6):
@@ -144,8 +202,11 @@ def terrain(stage, materials, bind):
         dist = np.hypot(px,py)
         radius = .003*(1+rng.pareto(1.35,n))*np.maximum(1,dist*.97)
         radius = np.minimum(radius, np.where(dist>1.65, .13, .012))
-        keep = ~(((abs(py)<.111)&(abs(px-1.02)<.17)) |
-                 ((abs(abs(py)-.55)<.108)&(abs(px)<.75)))
+        # No static boulders in the working area. Taper fine surface detail
+        # smoothly into the active particles rather than masking out a rectangle.
+        dcut = np.hypot(px-1.06,py)
+        radius *= .14+.86*np.clip((dcut-.14)/.19,0,1)
+        keep = ~((abs(abs(py)-.55)<.108)&(abs(px)<.75))
         xyz = np.stack([px, py, pz], axis=1)[keep]
         base, f = stone(rng)
         n = len(xyz)

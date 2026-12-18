@@ -13,17 +13,17 @@ STEPS = [
     ("BACK", 1.7, 0, 0, -17),
     ("STOP", .45, 0, 0, 0),
     ("LOWER", 6.2, -60, -7, 0),
-    ("ALIGN", 3.0, -64.0, -7, 0),
-    ("CUT", 5.0, -64.0, -7, 11),
-    ("BRAKE", .45, -64.0, -7, 0),
-    ("CURL", 1.55, -64.0, 22, 0),
+    ("ALIGN", 3.0, -65.8, -7, 0),
+    ("CUT", 5.0, -65.8, -7, 10.5),
+    ("BRAKE", .45, -65.0, 1, 0),
+    ("CURL", 1.55, -64.5, 22, 0),
     ("LIFT", 6.6, 0, 22, 0),
     ("TRANSFER", 10, 99, 22, 0),
     ("FOLD", 8.2, 180, 22, 0),
     ("HOLD", 1., 180, 22, 0),
-    ("POUR", 4.4, 180, 157, 0),
-    ("DRAIN", 2., 180, 157, 0),
-    ("CLEAR", 4.7, 165, 42, 0),
+    ("POUR", 4.4, 180, -62, 0),
+    ("DRAIN", 2., 180, -62, 0),
+    ("CLEAR", 4.7, 165, 8, 0),
     ("RETRACT", 5.5, 112, 8, 0),
     ("VERIFY", 3., 112, 8, 0),
 ]
@@ -42,15 +42,20 @@ def run(app, stage, gui):
     scene.CreateTimeStepsPerSecondAttr(HZ)
     scene.CreateEnableGPUDynamicsAttr(False)
     scene.CreateBroadphaseTypeAttr("MBP")
-    rig = Rig(stage)
+    rig = Rig(stage, report_paths={BUCKET,BOOM})
     guard = WristGuard(stage)
     boom_id = PhysicsSchemaTools.sdfPathToInt(BOOM)
+    hull_id = PhysicsSchemaTools.sdfPathToInt(CHASSIS)
     for p in stage.Traverse():
         if p.HasAPI(UsdPhysics.CollisionAPI):
             PhysxSchema.PhysxCollisionAPI.Apply(p).GetContactOffsetAttr().Set(.00065)
     parts = {}
+    radii = {}
     for prim in stage.GetPrimAtPath(GRAINS).GetChildren():
         rock = prim.GetName().startswith("Rock")
+        if not rock:
+            radii[prim.GetName()] = UsdGeom.Sphere(prim).GetRadiusAttr().Get()
+            PhysxSchema.PhysxRigidBodyAPI.Apply(prim).CreateAngularDampingAttr(24.)
         parts[prim.GetName()] = (prim.GetAttribute("xformOp:translate"),
                                  UsdPhysics.MassAPI(prim).GetMassAttr().Get(),
                                  UsdGeom.Xformable(prim) if rock else None)
@@ -83,11 +88,12 @@ def run(app, stage, gui):
             if xyz[2] < .29:
                 continue
             x, y, z = tin.Transform(xyz)
-            rx=ry=rz=.008
             if rock:
                 # Half extents of the scaled, rotated chip in the chassis frame.
                 rel = rock.GetLocalTransformation()*tin
                 rx,ry,rz = [sum(abs(rel[i][j]) for i in range(3))/2 for j in range(3)]
+            else:
+                rx=ry=rz=radii[name]
             if (abs(x-BIN_X)+rx <= HALF+.0005 and abs(y)+ry <= HALF+.0005
                     and FLOOR-.0005 <= z+.42-rz and z+.42+rz <= RIM):
                 inside.add(name)
@@ -112,18 +118,23 @@ def run(app, stage, gui):
                 headers, data = rig.reports.get_contact_report()
                 force = 0.
                 for h in headers:
+                    if h.num_contact_data and {h.actor0,h.actor1} == {boom_id,hull_id}:
+                        raise RuntimeError(f"Boom hit hopper at {tick/HZ:.3f} s")
                     if not h.num_contact_data or scoop_id not in (h.actor0,h.actor1):
                         continue
                     other = int(h.actor1 if h.actor0 == scoop_id else h.actor0)
                     if other == boom_id:
                         raise RuntimeError(f"Boom contact with scoop at {tick/HZ:.3f} s")
+                    if other == hull_id:
+                        raise RuntimeError(f"Scoop hit rover or hopper at {tick/HZ:.3f} s")
                     if other in names:
                         touched.add(names[other])
                     start = h.contact_data_offset
                     force += sum(abs(data[j].impulse[2]) for j in range(start,start+h.num_contact_data))*HZ
                 peak = max(peak,force)
                 if force > CUTOFF:
-                    raise RuntimeError(f"Tool overload at {label} {tick/HZ:.3f}s: {force:.2f} N")
+                    raise RuntimeError(f"Tool overload at {label} {tick/HZ:.3f}s: {force:.2f} N, "
+                                       f"tip={rig.pose()[3]}, touched={len(touched)}")
                 if i%12==0 or i==count-1 or label=="VERIFY":
                     captured, inside = inspect()
                     if label=="LIFT":
@@ -141,7 +152,7 @@ def run(app, stage, gui):
             prev_a,prev_p = goal_a,goal_p
             pos, actual, curl, tip = rig.pose()
             # Rig.pose unwraps negative angles for the original SR shoulder display.
-            curl = curl-360 if curl>180 else curl
+            curl = curl-360 if curl>100 else curl
             history.append(dict(phase=label, time_s=tick/HZ, x_m=pos[0], shoulder_deg=actual,
                                 relative_curl_deg=curl,
                                 tip_z_m=tip[2], scoop_g=masses(captured), bin_g=masses(inside),

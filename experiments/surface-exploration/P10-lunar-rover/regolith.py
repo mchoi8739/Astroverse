@@ -1,23 +1,23 @@
 """P10-SR granular experiment. Author the terrain and free grains at t=0 only."""
 import math
-import random
+import numpy as np
+
+from open_ground import GROUND, ground_grid, elevation, scatter
+from lunar_ground import mesh
 
 from pxr import Gf, UsdGeom, UsdLux, UsdPhysics, UsdShade
 
 import sr_model as sr
 from sr_model import CHASSIS, BUCKET
 
-BED = "/World/Bed"
 GRAINS = "/World/Grains"
 BIN_X = sr.DESIGN.tray_x - sr.INDEX_R
 HALF = .041
 FLOOR, RIM = .404, .504
-BIAS = 36.
-WRIST_LIMIT = 130.
+BIAS = 80.
+WRIST_LIMIT = 172.
 FORK_Y = .081
-DEPTH = .050
 SEED = 731
-DUST_R = .008
 DUST_RHO, ROCK_RHO = 2700., 3000.
 
 
@@ -49,6 +49,25 @@ def box(stage, path, xyz, size, color, mat, rotate=None, hidden=False):
     return obj
 
 
+def cutting_edge(stage, liner):
+    # A 20 mm bevel ends at the original 100 mm reach. The collision hull
+    # follows the same ramp as the visible edge, down to the 1 mm toe.
+    stage.RemovePrim(BUCKET+"/Lip")
+    stage.RemovePrim(BUCKET+"/Blade")
+    box(stage,BUCKET+"/Blade",(.054,0,-.024),(.052,.12,.007),sr.METAL,liner)
+    section = [(.080,-.0275),(.100,-.0275),(.100,-.0265),(.080,-.0205)]
+    points = [(x,y,z) for y in (-.060,.060) for x,z in section]
+    triangles = [(0,1,2),(0,2,3),(4,6,5),(4,7,6)]
+    for i in range(4):
+        j = (i+1)%4
+        triangles.extend([(i,i+4,j+4),(i,j+4,j)])
+    lip = mesh(stage,BUCKET+"/Lip",points,triangles,
+               [(10*x,10*(y+z)) for x,y,z in points])
+    UsdGeom.Mesh(lip).CreateDisplayColorAttr([sr.WHITE])
+    UsdPhysics.CollisionAPI.Apply(lip)
+    UsdPhysics.MeshCollisionAPI.Apply(lip).CreateApproximationAttr("convexHull")
+
+
 def sampling_hardware(stage):
     liner = material(stage, "ScoopLiner", .32, .22)
     # The mass model is unchanged. Split the original solid collision proxy around the well.
@@ -72,12 +91,11 @@ def sampling_hardware(stage):
                 sr.GOLD, (0,sign*45,0))
         fixture(f"SideGuide{i}", BIN_X,sign*.068,.529,(.19,.005,.076),
                 sr.METAL, (-sign*45,0,0))
-        fixture(f"Fence{i}", BIN_X-.025, sign*.103, .595,(.39,.006,.088),sr.METAL)
-        fixture(f"AftGuard{i}", BIN_X-.163, sign*.102, .715,(.15,.006,.156),sr.METAL)
-    fixture("Backstop",BIN_X+.129,0,.590,(.006,.192,.105),sr.GOLD,(0,45,0))
-    # The scoop rotates up and over the heel. Widen the aft mouth for the returning stream.
-    fixture("RearRamp",BIN_X-.163,0,.672,(.006,.202,.274),sr.METAL,(0,-31,0))
-    fixture("RearFence",BIN_X-.233,0,.823,(.006,.202,.072),sr.METAL)
+        fixture(f"Fence{i}",BIN_X+.038,sign*.103,.595,(.26,.006,.088),sr.METAL)
+    # The cutting edge tips down through the fork. The front guide returns
+    # particles with forward velocity to the first bin.
+    fixture("Backstop",BIN_X+.129,0,.590,(.006,.202,.105),sr.GOLD,(0,45,0))
+    fixture("RearFence",BIN_X-.094,0,.59,(.006,.202,.073),sr.METAL)
 
     # A clevis carries the scoop on two side journals. No central shaft crosses
     # the cup. The final 140 mm of the old beam lay in the folded scoop's sweep.
@@ -108,6 +126,7 @@ def sampling_hardware(stage):
         pin.AddTranslateOp().Set((0,sign*.075,0))
         pin.CreateDisplayColorAttr([sr.METAL])
 
+    cutting_edge(stage,liner)
     for child in stage.GetPrimAtPath(BUCKET).GetChildren():
         if child.HasAPI(UsdPhysics.CollisionAPI):
             bind(child, liner)
@@ -119,20 +138,15 @@ def sampling_hardware(stage):
     UsdPhysics.DriveAPI.Get(joint.GetPrim(), "angular").GetTargetPositionAttr().Set(-BIAS)
 
 
-def bed(stage):
-    soil = material(stage, "Compacted", .90, .75)
-    UsdGeom.Xform.Define(stage, BED)
-    # Finite volume of loose overburden above a compacted shelf.
-    basalt = (.142,.136,.13)
-    box(stage,BED+"/Shelf",(1.065,0,DEPTH/2),(.43,.36,DEPTH),basalt,soil)
-    box(stage,BED+"/EdgeLip",(.962,0,.051),(.009,.21,.003),basalt,soil)
-    box(stage,BED+"/Back",(1.146,0,.085),(.026,.27,.07),basalt,soil)
-    for i, sign in enumerate((-1,1)):
-        box(stage,BED+f"/Edge{i}",(1.045,sign*.114,.074),(.20,.025,.048),basalt,soil)
-    stage.RemovePrim("/World/Markings")
-    stage.RemovePrim("/World/Sky")
-    pad = UsdGeom.Cube.Get(stage, "/World/Pad")
-    pad.GetDisplayColorAttr().Set([(.14,.135,.128)])
+def ground(stage):
+    for name in ("Pad","Markings","Sky"):
+        stage.RemovePrim("/World/"+name)
+    points, faces = ground_grid()
+    surface = mesh(stage,GROUND,points,faces)
+    UsdGeom.Mesh(surface).CreateDisplayColorAttr([(.142,.136,.13)])
+    UsdPhysics.CollisionAPI.Apply(surface)
+    UsdPhysics.MeshCollisionAPI.Apply(surface).CreateApproximationAttr("none")
+    bind(surface,UsdShade.Material.Get(stage,"/World/Traction"))
     sun = UsdLux.DistantLight.Get(stage, "/World/Sun")
     sun.GetIntensityAttr().Set(1420)
     fill = UsdLux.DistantLight.Define(stage,"/World/Bounce")
@@ -142,85 +156,47 @@ def bed(stage):
     top.CreateIntensityAttr(650.)
     top.CreateAngleAttr(8.)
 
-    # Visual-only apron. Physics uses the level pad and the compacted shelf.
-    rng = random.Random(21)
-    terrain = UsdGeom.Mesh.Define(stage, "/World/Apron")
-    vertices, triangles, colors = [], [], []
-    n = 151
-    craters = [(rng.uniform(-3,4), rng.uniform(-3,3), rng.uniform(.12,.49))
-               for _ in range(28)]
-    for i in range(n):
-        for j in range(n):
-            x,y = (i-70)*.0625, (j-75)*.0625
-            r = max(abs(y)-.70, abs(x-.4)-1.1, 0.)
-            height = (.063*math.sin(x*3+y*2) + .017*math.sin(x*8-y*7)
-                      + .11*math.cos(y*2-x) + rng.uniform(-.008,.008))
-            for cx,cy,rad in craters:
-                d = math.hypot(x-cx, y-cy) / rad
-                if d < 1.3:
-                    height += rad*(.10*math.exp(-((d-1)/.17)**2)-.28*max(0,1-d*d))
-            z = -.006 + min(r,1.)*(.19 + height)
-            vertices.append((x,y,z))
-            if i and j:
-                k = i*n+j
-                triangles.extend([k-n-1,k-1,k,k-n-1,k,k-n])
-                shade = rng.uniform(.12,.15)
-                colors.extend([(shade,shade*.97,shade*.94)]*2)
-    terrain.CreatePointsAttr(vertices)
-    terrain.CreateFaceVertexIndicesAttr(triangles)
-    terrain.CreateFaceVertexCountsAttr([3]*(len(triangles)//3))
-    terrain.CreateSubdivisionSchemeAttr("none")
-    terrain.CreateDisplayColorPrimvar(UsdGeom.Tokens.uniform).Set(colors)
+    return points
 
 
-def grains(stage, seed=SEED):
-    rng = random.Random(seed)
+def grains(stage, points, seed=SEED):
     mat = material(stage, "Granular", .65, .48)
     UsdGeom.Xform.Define(stage, GRAINS)
-    pitch = .0175
-    count = 0
-    for k in range(3):
-        for j in range(-5,6):
-            for i in range(9):
-                if k == 2 and (abs(j)>4 or i<3):
-                    continue
-                x = .987 + i*pitch + rng.uniform(-.0004,.0004)
-                y = j*pitch + rng.uniform(-.0004,.0004)
-                z = DEPTH + .010 + k*pitch
-                # Angular chips are separate dynamic convex objects, not reclassified soil.
-                rock = k in (1,2) and (2*i+3*j+k)%4==0
-                path = GRAINS + ("/Rock" if rock else "/Soil") + f"{count:04d}"
-                if rock:
-                    obj = UsdGeom.Cube.Define(stage, path)
-                    obj.CreateSizeAttr(1.)
-                    size = tuple(rng.uniform(.0125,.016) for _ in range(3))
-                    mass = math.prod(size)*ROCK_RHO
-                    colour = (.41,.24,.11)
-                else:
-                    obj = UsdGeom.Sphere.Define(stage, path)
-                    obj.CreateRadiusAttr(DUST_R)
-                    mass = 4*math.pi*DUST_R**3*DUST_RHO/3
-                    grey = rng.uniform(.22,.40)
-                    colour = (grey,grey*.98,grey*.94)
-                obj.AddTranslateOp().Set((x,y,z))
-                obj.AddOrientOp().Set(Gf.Quatf(1))
-                if rock:
-                    obj.AddScaleOp().Set(size)
-                obj.CreateDisplayColorAttr([colour])
-                prim = obj.GetPrim()
-                UsdPhysics.RigidBodyAPI.Apply(prim)
-                UsdPhysics.CollisionAPI.Apply(prim)
-                UsdPhysics.MassAPI.Apply(prim).CreateMassAttr(mass)
-                bind(prim, mat)
-                count += 1
+    samples = list(scatter(seed))
+    xy = np.array([item[:2] for item in samples])
+    surface = elevation(points,*xy.T)
+    for index,(x,y,layer,radius,size,yaw) in enumerate(samples):
+        path = GRAINS + ("/Rock" if size else "/Soil") + f"{index:04d}"
+        if size:
+            obj = UsdGeom.Cube.Define(stage, path)
+            obj.CreateSizeAttr(1.)
+            mass = math.prod(size)*ROCK_RHO
+            colour = (.29,.23,.18)
+        else:
+            obj = UsdGeom.Sphere.Define(stage, path)
+            obj.CreateRadiusAttr(radius)
+            mass = 4*math.pi*radius**3*DUST_RHO/3
+            grey = .21 + (radius-.0055)*38
+            colour = (grey,grey*.98,grey*.94)
+        # Leave space for the rough substrate and for inter-layer height differences.
+        z = float(surface[index])+.012+layer*.023
+        obj.AddTranslateOp().Set((x,y,z))
+        obj.AddOrientOp().Set(Gf.Quatf(Gf.Rotation(Gf.Vec3d.ZAxis(),yaw).GetQuat()))
+        if size:
+            obj.AddScaleOp().Set(size)
+        obj.CreateDisplayColorAttr([colour])
+        prim = obj.GetPrim()
+        UsdPhysics.RigidBodyAPI.Apply(prim)
+        UsdPhysics.CollisionAPI.Apply(prim)
+        UsdPhysics.MassAPI.Apply(prim).CreateMassAttr(mass)
+        bind(prim, mat)
 
 
 def build(seed=SEED):
     stage = sr.build(0.)
     stage.GetRootLayer().customLayerData = {"payloadKg":0.0,"seed":seed,"vehicle":"P10-SR"}
     sampling_hardware(stage)
-    bed(stage)
-    grains(stage, seed)
+    grains(stage,ground(stage),seed)
     for name, eye, centre, lens in [
             ("DigView",(1.52,-.85,.64),(1.045,0,.125),33),
             ("BinView",(-.23,-.47,1.31),(.075,0,.587),31),

@@ -5,7 +5,7 @@ from pxr import Gf, Sdf, Usd, UsdGeom, UsdLux, UsdPhysics, UsdShade
 
 import sr_model as sr
 from lunar_ground import mesh, stone, textures, terrain
-from regolith import GRAINS
+from regolith import GRAINS, GROUND
 
 CAM = "/World/FilmCam"
 
@@ -257,9 +257,9 @@ def hardware(stage, mats):
 
 def aggregate(points, faces, rng):
     # Irregular crust on a single moving soil parcel. All facets share one rigid pose.
-    xyz = rng.standard_normal((135,3))
+    xyz = rng.standard_normal((48,3))
     xyz /= np.linalg.norm(xyz,axis=1,keepdims=True)
-    radius = rng.uniform(.08,.196,(len(xyz),1,1))
+    radius = rng.uniform(.06,.16,(len(xyz),1,1))
     corners = np.array([[1,0,-.5],[-.6,.84,-.5],[-.5,-.85,-.5],[0,0,1.]])
     basis = rng.standard_normal((len(xyz),3,3))
     rotation, _ = np.linalg.qr(basis)
@@ -272,7 +272,7 @@ def aggregate(points, faces, rng):
 def dress(stage):
     if any(p.HasAPI(UsdPhysics.RigidBodyAPI) for p in stage.Traverse()):
         raise ValueError("Render only a recorded take")
-    for name in ("Pad","Bed","Apron","InspectionLight","Sun","Bounce"):
+    for name in ("InspectionLight","Sun","Bounce"):
         stage.RemovePrim("/World/"+name)
     mats = palette(stage)
     terrain(stage,mats,bind)
@@ -284,9 +284,9 @@ def dress(stage):
             points = np.clip(points*.56,-.5,.5)
         else:
             points, faces = aggregate(points, faces, rng)
-            points *= .008
+            points *= UsdGeom.Sphere(prim).GetRadiusAttr().Get()*rng.uniform(.89,1.02)
         mesh(stage,prim.GetPath(),points,faces,points[:,:2]*(.41 if chip else 29))
-        bind(prim,mats["Shale"+str(rng.integers(0,2) if chip else rng.integers(2,6))])
+        bind(prim,mats["Shale"+str(rng.integers(0,3) if chip else rng.integers(1,5))])
     hardware(stage,mats)
     for name, xyz, strength, angle in (("Sun",(53,53,0),2570,.53),("GroundFill",(-15,-22,0),129,85)):
         light = UsdLux.DistantLight.Define(stage,"/World/"+name)
@@ -296,8 +296,8 @@ def dress(stage):
     lamp = UsdLux.DistantLight.Define(stage,"/World/Inspection")
     lamp.CreateAngleAttr(5.)
     lighting = lamp.AddRotateXYZOp()
-    lighting.Set((36.,19.,0), 44*stage.GetTimeCodesPerSecond())
-    lighting.Set((36.,19.,0), 54*stage.GetTimeCodesPerSecond())
+    lighting.Set((14.,24.,0), 44*stage.GetTimeCodesPerSecond())
+    lighting.Set((14.,24.,0), 54*stage.GetTimeCodesPerSecond())
     lighting.Set((7.,6.,0), 59*stage.GetTimeCodesPerSecond())
     for t, value in ((0,0),(41,0),(44,790),(57,790),(60,1110)):
         lamp.CreateIntensityAttr().Set(value, t*stage.GetTimeCodesPerSecond())
@@ -315,9 +315,9 @@ def camera(stage):
     # Time in seconds, eye at start and end, point of interest, focal length in mm.
     shots = [
         (0,(2.66,-2.52,.90),(1.83,-2.92,.78),(.25,0,.47),40),
-        (9.85,(1.56,-.62,.47),(1.45,-.61,.44),(.975,0,.132),45),
+        (9.85,(1.50,-.74,.57),(1.37,-.60,.44),(1.025,0,.097),43),
         (21.2,(2.53,-2.71,.64),(1.33,-3.06,.76),(.51,0,.65),39),
-        (44.,(-.142,-.421,1.13),(-.311,-.136,1.25),(.015,0,.685),43),
+        (44.,(.148,-.435,1.14),(.323,-.292,1.16),(.137,0,.634),44),
         (53.,(-.61,-1.16,1.58),(-.53,-1.37,1.44),(.20,0,.79),40),
         (60.,(.067,-.052,.99),(.07,-.021,.917),(.069,0,.49),56),
     ]
@@ -339,12 +339,14 @@ def camera(stage):
 if __name__ == "__main__":
     take = sr.OUT/"Regolith-replay.usdc"
     stage = Usd.Stage.Open(str(take)) if take.exists() else None
-    if not stage or not stage.GetPrimAtPath(sr.BOOM+"/Crosshead"):
-        print("A new recording is required for the reverse-pour wrist.", flush=True)
+    if not stage or not stage.GetPrimAtPath(GROUND):
+        print("A new recording is required for open-ground sampling.", flush=True)
         raise SystemExit(42)
     textures(sr.OUT)
     dress(stage)
     camera(stage)
-    if not stage.GetRootLayer().Export(str(sr.OUT/"Lunar-Reverse.usdc")):
-        raise RuntimeError("Could not write Lunar-Reverse.usdc")
-    print("Lunar-Reverse.usdc ready", flush=True)
+    # Keep the full measured track, but start playback after the initial fall.
+    stage.SetStartTimeCode(1.5*stage.GetTimeCodesPerSecond())
+    if not stage.GetRootLayer().Export(str(sr.OUT/"Lunar-Open.usdc")):
+        raise RuntimeError("Could not write Lunar-Open.usdc")
+    print("Lunar-Open.usdc ready", flush=True)

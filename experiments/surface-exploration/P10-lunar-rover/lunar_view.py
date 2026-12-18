@@ -21,7 +21,8 @@ def movie(app, vp, timeline, stage):
     if not ffmpeg:
         raise RuntimeError("Set FFMPEG_EXE or install the optional local encoder described in regolith.md")
     fps = int(stage.GetTimeCodesPerSecond())
-    count = int(stage.GetEndTimeCode())
+    first = int(stage.GetStartTimeCode())
+    count = int(stage.GetEndTimeCode())-first
     output = OUT/"P10-SR-Lunar.mp4"
     temp = OUT/"P10-SR-Lunar.partial.mp4"
     timeline.pause()
@@ -41,9 +42,10 @@ def movie(app, vp, timeline, stage):
     encoder = None
     try:
         # End is the loop boundary. Avoid duplicating it as an extra video frame.
-        for frame in range(count):
+        for index in range(count):
+            frame = first+index
             timeline.set_current_time(frame/fps)
-            for _ in range(32 if frame in (0,197,424,880,1060,1200) else 2):
+            for _ in range(32 if frame in (first,197,424,880,1060,1200) else 2):
                 app.update()
             request = capture_viewport_to_buffer(vp,receive)
             for _ in range(120):
@@ -64,8 +66,8 @@ def movie(app, vp, timeline, stage):
                     "-c:v","libx264","-preset","fast","-crf","16","-pix_fmt","yuv420p",
                     "-movflags","+faststart",str(temp)],stdin=subprocess.PIPE)
             encoder.stdin.write(rgba)
-            if frame%100==0:
-                print(f"Video frame {frame}/{count}",flush=True)
+            if index%100==0:
+                print(f"Video frame {index}/{count}",flush=True)
     finally:
         if encoder:
             encoder.stdin.close()
@@ -82,7 +84,7 @@ def run(app, stills, video):
     import omni.usd
     from omni.kit.viewport.utility import get_active_viewport, capture_viewport_to_file
 
-    if not omni.usd.get_context().open_stage(str(OUT/"Lunar-Reverse.usdc")):
+    if not omni.usd.get_context().open_stage(str(OUT/"Lunar-Open.usdc")):
         raise RuntimeError("Cannot open the lunar take")
     for _ in range(12):
         app.update()
@@ -97,7 +99,8 @@ def run(app, stills, video):
         movie(app,vp,timeline,omni.usd.get_context().get_stage())
     elif stills:
         timeline.pause()
-        for t, name in ((2.2,"Rover"), (18.95,"Cut"), (45.5,"Hold"), (48.70,"Pour"),
+        for t, name in ((2.2,"Rover"), (11.5,"Approach"), (18.95,"Cut"),
+                        (20.95,"Lift"), (45.5,"Hold"), (48.65,"Pour"),
                         (51.,"Drain"), (64.8,"Sample")):
             timeline.set_current_time(t)
             for _ in range(54):

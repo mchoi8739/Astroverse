@@ -55,12 +55,15 @@ class WristGuard:
             raise RuntimeError(f"Wrist clearance below 5 mm at {phase} step {self.steps}: {gap:.6f} m")
         if phase == "POUR":
             pitch = math.degrees(math.atan2(relative[0][2],relative[0][0]))
-            if not -166.5 <= pitch <= -10 or (self.pour and pitch < self.pour[-1]-.5):
-                raise RuntimeError(f"Invalid back tip at step {self.steps}: {pitch:.2f} deg")
+            # The cutting edge crosses -180 degrees as it passes between the forks.
+            if pitch > 0:
+                pitch -= 360
+            if not -250 <= pitch <= -145 or (self.pour and pitch > self.pour[-1]+.5):
+                raise RuntimeError(f"Invalid downward tip at step {self.steps}: {pitch:.2f} deg")
             self.pour.append(pitch)
 
     def report(self):
-        if not self.pour or self.pour[-1]-self.pour[0] < 125:
-            raise RuntimeError("Incomplete reverse pour")
+        if not self.pour or self.pour[0]-self.pour[-1] < 78:
+            raise RuntimeError("Incomplete downward pour")
         return dict(steps=self.steps, min_gap_mm=self.minimum*1000,
                     pour_start_deg=self.pour[0], pour_end_deg=self.pour[-1])

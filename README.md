@@ -1,12 +1,16 @@
 # Astroverse
 
-**P10-SR · Lunar sample collection**
+**P10-SR · Open-ground sampling**
+
+Run `.\launch.cmd Lunar` to see the rover cut into loose material on an open slope and empty its scoop downward through the fork. See the [experiment guide](experiments/surface-exploration/P10-lunar-rover/regolith.md) for the physical model and measurements.
+
+### Earlier comparison · Take 02
 
 https://github.com/user-attachments/assets/b9d1cbf6-9c00-4aca-9d94-e4edc524d5aa
 
 [Download the 1080p replay](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-take-02/P10-SR-Lunar.mp4) · [How the experiment works](experiments/surface-exploration/P10-lunar-rover/regolith.md)
 
-Watch the scoop tip backward between the two wrist supports at 00:45–00:51. In the [first take](https://github.com/mchoi8739/Astroverse/releases/tag/p10-sr-take-01), the blade passed through the boom. The revised wrist maintained at least 10.96 mm of modeled clearance throughout the run.
+This archived recording used a contained bed and a backward pour at 00:45–00:51. The fork solved the [first take's](https://github.com/mchoi8739/Astroverse/releases/tag/p10-sr-take-01) blade interference and now provides an opening for downward discharge.
 
 A personal lab for space physics and robotics with NVIDIA Warp, OpenUSD and Isaac Sim.
 
@@ -14,7 +18,7 @@ A personal lab for space physics and robotics with NVIDIA Warp, OpenUSD and Isaa
 
 ## Project catalog
 
-**[P10-SR · Collect lunar soil and rocks](experiments/surface-exploration/P10-lunar-rover/regolith.md)** — Run `.\launch.cmd Lunar` for a 65-second RTX replay or `.\launch.cmd Regolith` to run the contact experiment with live mass readings.
+**[P10-SR · Collect lunar soil and rocks](experiments/surface-exploration/P10-lunar-rover/regolith.md)** — Run `.\launch.cmd Lunar` for the RTX replay or `.\launch.cmd Regolith` to run the contact experiment with live mass readings.
 
 **[P10-SR · Sampling arm](experiments/surface-exploration/P10-lunar-rover/sample-return.md)** — Run `.\launch.cmd SR` for a live arm cycle in Isaac Sim. Watch the scoop contact the pad, withdraw and tip above a bin. Press **G** to replay.
 

@@ -15,7 +15,7 @@ def toward(value, goal, amount):
 
 
 class Rig:
-    def __init__(self, stage):
+    def __init__(self, stage, report_paths=None):
         from pxr import UsdGeom, UsdPhysics, PhysxSchema, PhysicsSchemaTools
         from omni.physx import get_physx_simulation_interface
         from sr_model import (CHASSIS, BOOM, BUCKET, SHOULDER_J, WRIST_J, ROOT, WHEELS,
@@ -31,7 +31,8 @@ class Rig:
         for path in ORIGINS:
             prim = stage.GetPrimAtPath(path)
             self.poses[path] = UsdGeom.Xformable(prim)
-            PhysxSchema.PhysxContactReportAPI.Apply(prim).CreateThresholdAttr(0)
+            if report_paths is None or path in report_paths:
+                PhysxSchema.PhysxContactReportAPI.Apply(prim).CreateThresholdAttr(0)
             api = PhysxSchema.PhysxRigidBodyAPI.Apply(prim)
             api.CreateSolverPositionIterationCountAttr(24)
             api.CreateSolverVelocityIterationCountAttr(4)
