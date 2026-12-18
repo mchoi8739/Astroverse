@@ -2,7 +2,9 @@
 
 A personal lab for space physics and robotics with NVIDIA Warp, OpenUSD and Isaac Sim.
 
-[Setup and launch](docs/setup.md) · [Gravity experiment](docs/gravity.md) · [Research log](docs/log/README.md) · [Recording workflow](AGENTS.md)
+[20-project roadmap](docs/roadmap.md) · [Setup and launch](docs/setup.md) · [Gravity experiment](docs/gravity.md) · [Research log](docs/log/README.md) · [Recording workflow](AGENTS.md)
+
+The [roadmap](docs/roadmap.md) tracks each project from its first runnable scene to a reproducible result. The four-metre drop below is the starting exercise for the lunar projects.
 
 ## 01 · A four-metre drop
 
