@@ -1,12 +1,12 @@
 # Astroverse
 
-**P10-SR · Lunar sampling**
+**P10-SR · Lunar sample collection**
 
-https://github.com/user-attachments/assets/5125ac16-ca28-4600-83fc-86e28a11fd28
+https://github.com/user-attachments/assets/b9d1cbf6-9c00-4aca-9d94-e4edc524d5aa
 
-[Download the 1080p replay](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-take-01/P10-SR-Lunar.mp4) · [How the experiment works](experiments/surface-exploration/P10-lunar-rover/regolith.md)
+[Download the 1080p replay](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-take-02/P10-SR-Lunar.mp4) · [How the experiment works](experiments/surface-exploration/P10-lunar-rover/regolith.md)
 
-This first take shows the scoop passing through the boom during unloading at 00:48. Use it to inspect the interference.
+Watch the scoop tip backward between the two wrist supports at 00:45–00:51. In the [first take](https://github.com/mchoi8739/Astroverse/releases/tag/p10-sr-take-01), the blade passed through the boom. The revised wrist maintained at least 10.96 mm of modeled clearance throughout the run.
 
 A personal lab for space physics and robotics with NVIDIA Warp, OpenUSD and Isaac Sim.
 
