@@ -10,6 +10,22 @@ Run `.\launch.cmd SR` to try the [P10-SR sampling arm](sample-return.md) for the
 
 Review the [placement analysis](stability.md) and [mass properties, wheel loads and tipping results](stability-results.md) before fitting the battery and sample bins.
 
+## Libraries and tools
+
+The [Windows launcher](../../../launch.cmd) builds scenes with the repository's Python environment (`.venv`) and opens them with Isaac Sim 6.2.0 (`python.bat`). The two environments exchange USD files in `out/`. The versions below describe the Windows setup we tested.
+
+| Task | Libraries and tools | How P10 uses them |
+| --- | --- | --- |
+| Size the rover | Python 3.12.16, NumPy 2.5.5 | [Sizing](sizing.py) estimates mass, torque and power. [Stability analysis](stability.py) computes the centre of mass, inertia tensor and tipping margins for different battery and bin positions. |
+| Build the scene | OpenUSD (`usd-core` 26.11, `pxr`) | The [rover model](sr_model.py) and [sampling scene](regolith.py) use `UsdGeom` and `UsdPhysics` to define geometry, masses, joints and collision shapes. |
+| Simulate motion | NVIDIA Isaac Sim, PhysX (`omni.physx`) | PhysX runs on the CPU at 60 Hz for the [flat track](drive.py) and 120 Hz for the [arm](sr_drive.py) and [sampling run](collect.py). Contact reports track wheel loads and scoop contact with soil and rock chips. |
+| Drive and inspect | Omniverse Kit, `carb.input`, `omni.ui`, `omni.timeline` | The [driver](controls.py) handles keyboard input and camera changes. The [sampling display](collect_view.py) shows scoop load, contact force and bin contents. |
+| Render the replay | OpenUSD `UsdShade` and `UsdLux`, NVIDIA RTX | The [recorder](regolith_replay.py) saves body positions and orientations at 20 Hz. The [RTX viewer](lunar_view.py) renders this motion with [procedural textures](lunar_ground.py), [lighting and cameras](lunar_look.py). |
+| Export video | FFmpeg 7.1 with `libx264` | Only `.\launch.cmd Lunar --video` needs the encoder. It converts viewport frames to a 1080p H.264 MP4. Our [export setup](regolith.md#export-a-movie) uses the executable supplied by `imageio-ffmpeg` 0.6.0. |
+| Check the results | Python `unittest`, NumPy, OpenUSD | [Regression tests](regolith.md#regression-tests) cover the model and scoop motion. The [replay audit](audit_open.py) measures particle displacement and checks that the fork and scoop clear the chassis. |
+
+See the [Windows setup guide](../../../docs/setup.md) for `uv` and `pip` commands. The shared [requirements file](../../../requirements.txt) also pins NVIDIA Warp for the [free-fall experiment](../../../gravity.py). P10 does not import Warp directly.
+
 ## Drive the rover
 
 Run this from the [configured Windows checkout](../../../docs/setup.md) in an ordinary PowerShell session.
