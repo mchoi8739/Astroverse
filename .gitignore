@@ -1,0 +1,10 @@
+.runtime/
+.venv/
+.env*
+__pycache__/
+out/
+.vscode/
+.idea/
+*.log
+*.zip
+*.pyc
