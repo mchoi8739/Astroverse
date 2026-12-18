@@ -21,9 +21,9 @@ STEPS = [
     ("TRANSFER", 10, 99, 22, 0),
     ("FOLD", 8.2, 180, 22, 0),
     ("HOLD", 1., 180, 22, 0),
-    ("POUR", 4.4, 180, -62, 0),
-    ("DRAIN", 2., 180, -62, 0),
-    ("CLEAR", 4.7, 165, 8, 0),
+    ("POUR", 4.4, 180, 157, 0),
+    ("DRAIN", 2., 180, 157, 0),
+    ("CLEAR", 4.7, 165, 42, 0),
     ("RETRACT", 5.5, 112, 8, 0),
     ("VERIFY", 3., 112, 8, 0),
 ]
@@ -33,7 +33,8 @@ def run(app, stage, gui):
     import omni.physx
     from pxr import PhysxSchema, PhysicsSchemaTools, UsdPhysics, UsdGeom
     from sr_drive import Rig, CUTOFF
-    from sr_model import CHASSIS, BUCKET, OUT
+    from sr_model import CHASSIS, BUCKET, BOOM, OUT
+    from wrist_clearance import WristGuard
     from rover import set_motors
     from regolith import BIN_X, FLOOR, RIM, HALF, GRAINS, BIAS
     simulation = omni.physx.get_physx_interface()
@@ -42,6 +43,8 @@ def run(app, stage, gui):
     scene.CreateEnableGPUDynamicsAttr(False)
     scene.CreateBroadphaseTypeAttr("MBP")
     rig = Rig(stage)
+    guard = WristGuard(stage)
+    boom_id = PhysicsSchemaTools.sdfPathToInt(BOOM)
     for p in stage.Traverse():
         if p.HasAPI(UsdPhysics.CollisionAPI):
             PhysxSchema.PhysxCollisionAPI.Apply(p).GetContactOffsetAttr().Set(.00065)
@@ -104,12 +107,16 @@ def run(app, stage, gui):
                 simulation.update_simulation(1/HZ,tick/HZ)
                 simulation.update_transformations(True,True,True,False)
                 tick += 1
+                guard.check(rig.poses[BUCKET].GetLocalTransformation() *
+                            rig.poses[BOOM].GetLocalTransformation().GetInverse(),label)
                 headers, data = rig.reports.get_contact_report()
                 force = 0.
                 for h in headers:
                     if not h.num_contact_data or scoop_id not in (h.actor0,h.actor1):
                         continue
                     other = int(h.actor1 if h.actor0 == scoop_id else h.actor0)
+                    if other == boom_id:
+                        raise RuntimeError(f"Boom contact with scoop at {tick/HZ:.3f} s")
                     if other in names:
                         touched.add(names[other])
                     start = h.contact_data_offset
@@ -133,8 +140,10 @@ def run(app, stage, gui):
                     take.sample()
             prev_a,prev_p = goal_a,goal_p
             pos, actual, curl, tip = rig.pose()
+            # Rig.pose unwraps negative angles for the original SR shoulder display.
+            curl = curl-360 if curl>180 else curl
             history.append(dict(phase=label, time_s=tick/HZ, x_m=pos[0], shoulder_deg=actual,
-                                relative_curl_deg=curl-360 if curl>100 else curl,
+                                relative_curl_deg=curl,
                                 tip_z_m=tip[2], scoop_g=masses(captured), bin_g=masses(inside),
                                 peak_N=peak, inside=sorted(inside)))
             print(f"RUN {label} t={tick/HZ:.2f} x={pos[0]:.3f} z={pos[2]:.3f} "
@@ -144,11 +153,13 @@ def run(app, stage, gui):
         final = delivered & retained
         summary = dict(seed=stage.GetRootLayer().customLayerData["seed"], hz=HZ,
                        count=len(parts), columns=["soil_g","rock_g"], phases=history,
+                       wrist=guard.report(),
                        touched=sorted(touched), lifted=sorted(lifted), carried=sorted(carried),
                        over_bin=sorted(delivered), retained=sorted(retained), verified=sorted(final),
                        retained_g=masses(retained), verified_g=masses(final),
                        mass_kg={k: mass for k, (_, mass, _) in parts.items()})
         name = "Regolith-live.json" if gui else "Regolith-check.json"
+        print("Wrist",summary["wrist"],flush=True)
         (OUT/name).write_text(json.dumps(summary,indent=2), encoding="utf-8")
         tin = rig.poses[CHASSIS].GetLocalTransformation().GetInverse()
         for key in sorted(delivered):

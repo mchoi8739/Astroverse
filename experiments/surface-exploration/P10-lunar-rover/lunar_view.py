@@ -82,7 +82,7 @@ def run(app, stills, video):
     import omni.usd
     from omni.kit.viewport.utility import get_active_viewport, capture_viewport_to_file
 
-    if not omni.usd.get_context().open_stage(str(OUT/"Lunar.usdc")):
+    if not omni.usd.get_context().open_stage(str(OUT/"Lunar-Reverse.usdc")):
         raise RuntimeError("Cannot open the lunar take")
     for _ in range(12):
         app.update()
@@ -97,7 +97,8 @@ def run(app, stills, video):
         movie(app,vp,timeline,omni.usd.get_context().get_stage())
     elif stills:
         timeline.pause()
-        for t, name in ((2.2,"Rover"), (18.95,"Cut"), (48.25,"Pour"), (64.8,"Sample")):
+        for t, name in ((2.2,"Rover"), (18.95,"Cut"), (45.5,"Hold"), (48.70,"Pour"),
+                        (51.,"Drain"), (64.8,"Sample")):
             timeline.set_current_time(t)
             for _ in range(54):
                 app.update()

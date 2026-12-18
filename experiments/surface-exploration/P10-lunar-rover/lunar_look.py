@@ -197,16 +197,18 @@ def hardware(stage, mats):
             cylinder(c,tag+"Cell"+str(j),(.32+.004*j,.29*s,.589),
                      .038-.003*j,.005,"X",("Alloy","Carbon","Titanium")[j])
             cylinder(c,tag+"Sleeve"+str(j),(.23,.29*s,.188+j*.168),.026,.018,"Z","Alloy")
-            wire(sr.BOOM,tag+"Bus"+str(j),
-                 [(float(x),s*(.027+j*.004),float(.009*np.cos(x*12)+.012*np.sin(x*31)))
-                  for x in np.linspace(.022,.643,48)],.004,("Carbon","Amber","Carbon")[j])
+            route = [(float(x),s*(.027+j*.004),float(.009*np.cos(x*12)+.012*np.sin(x*31)))
+                     for x in np.linspace(.022,.45,34)]
+            z = (j-1)*.005
+            route.extend([(.458,s*.076,z),(.47,s*.094,z),(.63,s*.094,z),(.639,s*.091,z)])
+            wire(sr.BOOM,tag+"Bus"+str(j),route,.004,("Carbon","Amber","Carbon")[j])
         cylinder(c,tag+"Glass",(.334,.29*s,.589),.025,.006,"X","Lens")
         cylinder(c,tag+"Eye",(.337,.29*s,.589),.012,.004,"X","Carbon")
         for j in range(8):
             a = j*math.pi/4
             cylinder(c, tag+"CapPin"+str(j),(.59+.041*math.cos(a),.106*s,
                                               .26+.041*math.sin(a)),.004,.004)
-            cylinder(sr.BOOM,tag+"Pin"+str(j),(.65+.021*math.cos(a),.07*s,.021*math.sin(a)),
+            cylinder(sr.BOOM,tag+"Pin"+str(j),(.65+.021*math.cos(a),.092*s,.021*math.sin(a)),
                      .0026,.005)
         for j in range(18):
             for a,z in enumerate((-.075,.07)):
@@ -315,7 +317,7 @@ def camera(stage):
         (0,(2.66,-2.52,.90),(1.83,-2.92,.78),(.25,0,.47),40),
         (9.85,(1.56,-.62,.47),(1.45,-.61,.44),(.975,0,.132),45),
         (21.2,(2.53,-2.71,.64),(1.33,-3.06,.76),(.51,0,.65),39),
-        (44.,(.439,-.237,.906),(.393,-.213,.874),(.111,0,.63),39),
+        (44.,(-.142,-.421,1.13),(-.311,-.136,1.25),(.015,0,.685),43),
         (53.,(-.61,-1.16,1.58),(-.53,-1.37,1.44),(.20,0,.79),40),
         (60.,(.067,-.052,.99),(.07,-.021,.917),(.069,0,.49),56),
     ]
@@ -335,10 +337,14 @@ def camera(stage):
 
 
 if __name__ == "__main__":
-    stage = Usd.Stage.Open(str(sr.OUT/"Regolith-replay.usdc"))
+    take = sr.OUT/"Regolith-replay.usdc"
+    stage = Usd.Stage.Open(str(take)) if take.exists() else None
+    if not stage or not stage.GetPrimAtPath(sr.BOOM+"/Crosshead"):
+        print("A new recording is required for the reverse-pour wrist.", flush=True)
+        raise SystemExit(42)
     textures(sr.OUT)
     dress(stage)
     camera(stage)
-    if not stage.GetRootLayer().Export(str(sr.OUT/"Lunar.usdc")):
-        raise RuntimeError("Could not write Lunar.usdc")
-    print("Lunar.usdc ready", flush=True)
+    if not stage.GetRootLayer().Export(str(sr.OUT/"Lunar-Reverse.usdc")):
+        raise RuntimeError("Could not write Lunar-Reverse.usdc")
+    print("Lunar-Reverse.usdc ready", flush=True)

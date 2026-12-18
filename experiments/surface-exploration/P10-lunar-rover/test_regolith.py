@@ -9,6 +9,7 @@ from pxr import Gf, Usd, UsdGeom, UsdPhysics, UsdShade
 import lunar_look
 import regolith as reg
 from regolith_replay import Take
+from wrist_clearance import WristGuard
 import sr_model as sr
 
 
@@ -39,11 +40,39 @@ class Collection(unittest.TestCase):
             prim = self.scene.GetPrimAtPath(sr.CHASSIS+"/"+name)
             self.assertTrue(prim.HasAPI(UsdPhysics.CollisionAPI))
         wrist = UsdPhysics.RevoluteJoint.Get(self.scene,sr.WRIST_J)
-        for target in (0,57,86,-158,-242):
+        self.assertTrue(wrist.GetCollisionEnabledAttr().Get())
+        self.assertGreater(-(-242)-reg.BIAS,wrist.GetUpperLimitAttr().Get())
+        for target in (0,57,86,-158,-23,-123,-104):
             self.assertLessEqual(wrist.GetLowerLimitAttr().Get(),-target-reg.BIAS)
             self.assertGreaterEqual(wrist.GetUpperLimitAttr().Get(),-target-reg.BIAS)
         with self.assertRaises(ValueError):
             lunar_look.dress(self.scene)
+
+    def test_wrist_sweep(self):
+        guard = WristGuard(self.scene)
+        def pose(pitch):
+            r = Gf.Rotation(Gf.Vec3d.YAxis(),-pitch)
+            return Gf.Matrix4d(1).SetRotate(r).SetTranslateOnly((.65,0,0))
+
+        for i in range(-1660,941):
+            self.assertGreater(guard.gap(pose(i/10)),.0109)
+        for i in range(-158,-22):
+            guard.check(pose(i),"POUR")
+        self.assertAlmostEqual(guard.report()["pour_end_deg"],-23)
+        with self.assertRaises(RuntimeError):
+            guard.check(pose(-24),"POUR")
+
+        # Restore the old beam envelope and reproduce the original failure.
+        stage = reg.build()
+        beam = stage.GetPrimAtPath(sr.BOOM+"/Beam")
+        beam.GetAttribute("xformOp:translate").Set((.325,0,0))
+        beam.GetAttribute("xformOp:scale").Set((.65,.04,.04))
+        with self.assertRaisesRegex(RuntimeError,"clearance"):
+            WristGuard(stage).check(pose(-158),"HOLD")
+        joint = UsdPhysics.RevoluteJoint.Get(stage,sr.WRIST_J)
+        joint.GetCollisionEnabledAttr().Set(False)
+        with self.assertRaises(ValueError):
+            WristGuard(stage)
 
     def test_take_preserves_samples(self):
         scene = reg.build()

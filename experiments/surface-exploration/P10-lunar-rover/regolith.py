@@ -12,7 +12,9 @@ GRAINS = "/World/Grains"
 BIN_X = sr.DESIGN.tray_x - sr.INDEX_R
 HALF = .041
 FLOOR, RIM = .404, .504
-BIAS = 80.
+BIAS = 36.
+WRIST_LIMIT = 130.
+FORK_Y = .081
 DEPTH = .050
 SEED = 731
 DUST_R = .008
@@ -70,21 +72,50 @@ def sampling_hardware(stage):
                 sr.GOLD, (0,sign*45,0))
         fixture(f"SideGuide{i}", BIN_X,sign*.068,.529,(.19,.005,.076),
                 sr.METAL, (-sign*45,0,0))
-        fixture(f"Fence{i}", BIN_X+.038, sign*.094, .597,(.26,.006,.086),sr.METAL)
-    # The open lip faces forward during dumping. Catch material leaving with
-    # horizontal velocity, then route it back into the convergent lower hopper.
+        fixture(f"Fence{i}", BIN_X-.025, sign*.103, .595,(.39,.006,.088),sr.METAL)
+        fixture(f"AftGuard{i}", BIN_X-.163, sign*.102, .715,(.15,.006,.156),sr.METAL)
     fixture("Backstop",BIN_X+.129,0,.590,(.006,.192,.105),sr.GOLD,(0,45,0))
-    fixture("RearFence",BIN_X-.094,0,.59,(.006,.19,.073),sr.METAL)
+    # The scoop rotates up and over the heel. Widen the aft mouth for the returning stream.
+    fixture("RearRamp",BIN_X-.163,0,.672,(.006,.202,.274),sr.METAL,(0,-31,0))
+    fixture("RearFence",BIN_X-.233,0,.823,(.006,.202,.072),sr.METAL)
 
-    # Keep the blade, heel and side colliders. The wrist needs more travel to keep
-    # its open side facing up while the boom passes over the rover.
+    # A clevis carries the scoop on two side journals. No central shaft crosses
+    # the cup. The final 140 mm of the old beam lay in the folded scoop's sweep.
+    for name in ("Beam","Collar1","Conduit","Wrist","WristCapL","WristCapR"):
+        stage.RemovePrim(sr.BOOM+"/"+name)
+    def arm(name, pos, dims, color=sr.METAL):
+        box(stage,sr.BOOM+"/"+name,pos,dims,color,liner)
+
+    arm("Beam",(.247,0,0),(.494,.04,.04),sr.WHITE)
+    arm("Crosshead",(.49,0,0),(.036,.18,.044))
+    for sign, tag in ((1,"L"),(-1,"R")):
+        arm("Fork"+tag,(.57,sign*FORK_Y,0),(.16,.018,.034),sr.WHITE)
+        cap = UsdGeom.Cylinder.Define(stage,sr.BOOM+"/WristCap"+tag)
+        cap.CreateAxisAttr("Y")
+        cap.CreateRadiusAttr(.026)
+        cap.CreateHeightAttr(.020)
+        cap.AddTranslateOp().Set((.65,sign*FORK_Y,0))
+        cap.CreateDisplayColorAttr([sr.GOLD])
+        UsdPhysics.CollisionAPI.Apply(cap.GetPrim())
+        bind(cap.GetPrim(),liner)
+        box(stage,BUCKET+"/Lug"+tag,(.013,sign*.057,0),(.044,.006,.022),sr.METAL,liner)
+        # The pin is coaxial with the joint, fixed to the scoop, with its outer
+        # end seated in the bearing. Only the external solids are colliders.
+        pin = UsdGeom.Cylinder.Define(stage,BUCKET+"/Pin"+tag)
+        pin.CreateAxisAttr("Y")
+        pin.CreateRadiusAttr(.008)
+        pin.CreateHeightAttr(.036)
+        pin.AddTranslateOp().Set((0,sign*.075,0))
+        pin.CreateDisplayColorAttr([sr.METAL])
+
     for child in stage.GetPrimAtPath(BUCKET).GetChildren():
         if child.HasAPI(UsdPhysics.CollisionAPI):
             bind(child, liner)
     joint = UsdPhysics.RevoluteJoint.Get(stage, sr.WRIST_J)
     joint.GetLocalRot0Attr().Set(Gf.Quatf(Gf.Rotation(Gf.Vec3d.YAxis(),BIAS).GetQuat()))
-    joint.GetLowerLimitAttr().Set(-173.)
-    joint.GetUpperLimitAttr().Set(173.)
+    joint.CreateCollisionEnabledAttr(True)
+    joint.GetLowerLimitAttr().Set(-WRIST_LIMIT)
+    joint.GetUpperLimitAttr().Set(WRIST_LIMIT)
     UsdPhysics.DriveAPI.Get(joint.GetPrim(), "angular").GetTargetPositionAttr().Set(-BIAS)
 
 
