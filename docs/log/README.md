@@ -1,9 +1,9 @@
-# 개발 일지
+# Research log
 
-[프로젝트](../../README.md) · [설치와 실행](../setup.md) · [자유낙하 실험](../gravity.md) · [기록 방식](../../AGENTS.md)
+[Project](../../README.md) · [Setup and launch](../setup.md) · [Free fall](../gravity.md) · [Recording workflow](../../AGENTS.md)
 
-실행 당시의 결과와 이후 변경을 구분하기 위해 작업한 날의 현지 날짜로 기록한다.
+Entries use the local date of the work so that each run can be read in its original context.
 
-| 날짜 | 다룬 내용 |
+| Date | Topics |
 | --- | --- |
-| [2026-12-17](2026-12-17.md) | Astroverse 시작, Windows 설치와 복구, Warp와 PhysX 낙하 실험, 첫 화면 확인, 기록 담당 도입 |
+| [2026-12-17](2026-12-17.md) | Project launch, Windows setup and recovery, Warp and PhysX free fall, first visual check, recorder workflow and English documentation |

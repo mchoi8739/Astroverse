@@ -2,7 +2,7 @@
 
 A personal lab for space physics and robotics with NVIDIA Warp, OpenUSD and Isaac Sim.
 
-[설치와 실행](docs/setup.md) · [중력 실험 해설](docs/gravity.md) · [개발 일지](docs/log/README.md) · [기록 절차](AGENTS.md)
+[Setup and launch](docs/setup.md) · [Gravity experiment](docs/gravity.md) · [Research log](docs/log/README.md) · [Recording workflow](AGENTS.md)
 
 ## 01 · A four-metre drop
 
