@@ -4,6 +4,8 @@
 
 **Can a rover drive ten metres and stop reliably in lunar gravity?**
 
+The next design is a [rock and regolith sample-return mission](mission.md). See the [component and motor budgets](budgets.md) for its sizing estimates. The runnable flat-track prototype below still uses the original 44 kg model.
+
 ## Drive the rover
 
 Run this from the [configured Windows checkout](../../../docs/setup.md) in an ordinary PowerShell session.
@@ -29,6 +31,12 @@ Keep the Isaac Sim window focused and the timeline playing. The HUD shows the cu
 The [generator](rover.py) mounts four 3 kg wheels on a 32 kg chassis using independent Y-axis revolute joints. Each wheel has a 0.24 m rolling radius and a force drive with a 2.5 N·m torque limit. Straight travel commands ±250°/s. A turn at rest sets opposite wheel speeds of 135°/s. [Keyboard control](controls.py) mixes commands and brakes on release or focus loss. PhysX computes chassis motion from contact forces.
 
 The model uses a flat rigid surface, uniform gravity and a simple friction material. Static and dynamic coefficients of 1.0 and 0.85 are test parameters. The treads, solar cells and mast are visual details. Only the chassis box and wheel cylinders collide with the pad. No suspension, soil deformation or active sensors are modelled.
+
+### Why 44 kg?
+
+We chose a simple, symmetric test vehicle for the first driving experiment. The 32 kg chassis and four identical 3 kg wheel assemblies are provisional inputs. They do not come from a flight vehicle, a parts inventory or material densities. The mast, battery housing and solar panels have no individual mass or collision shapes. Changing their appearance alone will not move the model's centre of mass.
+
+The hull collision box measures 1.12 × 0.83 × 0.27 m. Wheel centres are 0.84 m apart fore to aft and 1.10 m apart across the vehicle. On level ground, the nominal static weight is 44 × 1.62 = 71.28 N. Equal load sharing would give 17.82 N per wheel. The contact checks establish simultaneous contact, not equal loads. A calibrated model would require component masses, centres of mass and moments of inertia.
 
 ## Test and reproduce
 
