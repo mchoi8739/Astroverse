@@ -2,11 +2,11 @@
 
 A personal lab for space physics and robotics with NVIDIA Warp, OpenUSD and Isaac Sim.
 
-## P10-SR · 100 matched packings
+## P10-SR · Fixed and adaptive Talon
 
-[Collector comparison](experiments/surface-exploration/P10-lunar-rover/survey.md) · [Rover progress](experiments/surface-exploration/P10-lunar-rover/progress.md) · [Reproduce the comparison movie](experiments/surface-exploration/P10-lunar-rover/survey.md#comparison-movie)
+[Controller comparison](experiments/surface-exploration/P10-lunar-rover/adaptive.md) · [Rover progress](experiments/surface-exploration/P10-lunar-rover/progress.md) · [Reproduce the comparison movie](experiments/surface-exploration/P10-lunar-rover/adaptive.md#comparison-movie)
 
-Talon led the three designs with 0.821 g per estimated joule across 100 matched packings. The hybrid delivered the largest samples on completed cycles, but stopped under load 32 times. Run `.\launch.cmd Survey --status` for local trial counts. After generating the runs and clips, `.\launch.cmd Survey --movie` builds the updated comparison in `out/survey/P10-SR-Survey-100.mp4`.
+Talon led the [three-collector survey](experiments/surface-exploration/P10-lunar-rover/survey.md) at 0.821 g per estimated joule. We tested whether adjusting boom height and claw speed under load could improve collection on those same 100 packings. Run `.\launch.cmd Talon --status` for local trial counts. After generating the runs and clips, `.\launch.cmd Talon --movie` builds `out/talon/P10-SR-Talon-Adaptive.mp4`.
 
 ### Earlier demonstration · Open-ground sampling · Take 03
 

@@ -4,8 +4,6 @@ import argparse
 import json
 import sys
 
-from isaacsim import SimulationApp
-
 HZ = 120
 # Seconds, final boom pitch, final absolute scoop pitch, wheel speed in deg/s.
 STEPS = [
@@ -39,8 +37,12 @@ def run(app, stage, gui, trial=None, held_open=False, disable=None, survey=None)
     from regolith import BIN_X, FLOOR, RIM, HALF, GRAINS, BIAS
     from scoop_tools import captures, GATE, SLIDE, ANCHOR, STROKE, shutter_target
     tool = trial.name if trial else "original"
+    controller = getattr(survey,"controller",None)
+    observe = getattr(survey,"observe",None)
     output = trial or OUT
     relief = bool(trial and stage.GetRootLayer().customLayerData.get("shallowCut", False))
+    if controller and (tool!="talon" or relief or held_open or disable):
+        raise ValueError("Only standard Talon can use adaptive control")
     simulation = omni.physx.get_physx_interface()
     scene = PhysxSchema.PhysxSceneAPI.Apply(stage.GetPrimAtPath("/World/Physics"))
     scene.CreateTimeStepsPerSecondAttr(HZ)
@@ -138,10 +140,15 @@ def run(app, stage, gui, trial=None, held_open=False, disable=None, survey=None)
                 t = (i+1)/count
                 a = prev_a+(goal_a-prev_a)*t
                 pitch = prev_p+(goal_p-prev_p)*t
+                if controller:
+                    a,jaw = controller.command(label,t,a)
                 rig.write(a, pitch-a+BIAS)
                 if slide is not None:
                     slide.Set(shutter_target(label,t))
-                if active and not held_open:
+                if controller:
+                    active.goal = jaw
+                    active.targets[0].Set(active.links[0].target(jaw))
+                elif active and not held_open:
                     active.command(label,t,disable)
                 simulation.update_simulation(1/HZ,tick/HZ)
                 if survey:
@@ -179,6 +186,8 @@ def run(app, stage, gui, trial=None, held_open=False, disable=None, survey=None)
                     start = h.contact_data_offset
                     force += sum(abs(data[j].impulse[2]) for j in range(start,start+h.num_contact_data))*HZ
                 peak = max(peak,force)
+                if observe:
+                    observe(label,tick,force)
                 if force > CUTOFF:
                     if survey:
                         survey.finish("overload",peak,label)
@@ -276,6 +285,7 @@ def main(app, gui, trial=None, held_open=False, disable=None, survey=None):
 
 
 if __name__ == "__main__":
+    from isaacsim import SimulationApp
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--trial", help="A named comparison tool, validated by folder()")

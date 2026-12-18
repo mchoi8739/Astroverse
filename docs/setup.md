@@ -35,6 +35,9 @@ From left to right, the blue, orange and white spheres represent Earth, Mars and
 | Audit the complete study and calculate motor power, g/J and failure intervals | `.\launch.cmd Survey --report` |
 | Record the second cut for the [comparison movie](../experiments/surface-exploration/P10-lunar-rover/survey.md#comparison-movie) | `.\launch.cmd Survey --clips` |
 | Combine the pilot and load stop with the final 100-packing results | `.\launch.cmd Survey --movie` |
+| Compare [fixed and adaptive Talon](../experiments/surface-exploration/P10-lunar-rover/adaptive.md) after `Survey --prepare` | `.\launch.cmd Talon --run --workers 4` |
+| Check Talon progress or validate both controllers | `.\launch.cmd Talon --status` or `.\launch.cmd Talon --report` |
+| Reproduce the Talon clips and assemble the comparison | `.\launch.cmd Talon --clips` then `.\launch.cmd Talon --movie` |
 | Watch the latest successful take with RTX materials and moving cameras | `.\launch.cmd Lunar` |
 | Export eight 1600 × 900 PNG frames including the open cut and downward pour | `.\launch.cmd Lunar --stills` |
 | [Export the current scene to an MP4](../experiments/surface-exploration/P10-lunar-rover/regolith.md) with FFmpeg | `.\launch.cmd Lunar --video` |

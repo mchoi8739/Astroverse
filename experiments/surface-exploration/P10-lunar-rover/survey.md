@@ -4,6 +4,8 @@
 
 **Which collector returns the most material per joule, and how often does it miss a mixed sample?** This study compares only Talon, Sweep and Talon + Sweep on the same 100 initial particle packings. The earlier three-packing study supplied the pilot, the drive schedules and the replay check.
 
+Follow-up experiment · [Fixed versus adaptive Talon on these same 100 packings](adaptive.md).
+
 ## Results
 
 **Talon returned the most material per estimated joule.** The hybrid led on completed attempts, but its 32 load stops erased that advantage across all 100 attempts. The earlier three-packing pilot had no stops for these three tools. Removing its seeds leaves the efficiency ranking unchanged over the other 97 packings.

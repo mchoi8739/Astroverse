@@ -2,11 +2,15 @@
 
 [Surface exploration](../README.md) · [Roadmap](../../../docs/roadmap.md) · [Setup](../../../docs/setup.md) · [Research log](../../../docs/log/README.md)
 
-## Current experiment · Three collectors on 100 matched packings
+## Current experiment · Adaptive Talon
 
-See the [survey results and energy model](survey.md), [updated comparison movie procedure](survey.md#comparison-movie) and [mission progress](progress.md). Use `.\launch.cmd Survey --status` to check run counts. This sampling study includes 300 attempts across Talon, Sweep and the hybrid.
+Talon is the selected collector. We replayed fixed commands and tested load feedback on the same 100 particle packings. See [paired results and controller settings](adaptive.md), [comparison video](adaptive.md#comparison-movie) and [mission progress](progress.md). Use `.\launch.cmd Talon --status` to check both run counts.
+
+Load stops fell from 22 to 12. Soil-only returns rose from 2 to 11, so mixed returns increased by just one. Adaptive Talon delivered 53.31 g per attempt at an estimated 0.797 g/J. Fixed Talon delivered 49.72 g at 0.821 g/J.
 
 ### Earlier design studies
+
+The [three-collector survey](survey.md) covers 300 attempts across Talon, Sweep and the hybrid. Its [motor model](survey.md#motor-model) and [comparison video](survey.md#comparison-movie) remain available.
 
 [Compare Talon + Sweep against all nine earlier tools](hybrid.md). Run `.\launch.cmd Hybrid --seeds 731 732 733` for the three matched trials. In the recorded close-up, watch the brush sweep back through the open claw, then follow both drives as the claw closes.
 

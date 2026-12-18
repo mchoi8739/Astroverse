@@ -168,7 +168,10 @@ if __name__=="__main__":
     try:
         from pxr import Gf
         import numpy as np
-        if jobs==["--clips"]:
+        if jobs[:1]==["--talon"]:
+            from talon_study import simulate
+            simulate(app,Capture,jobs[1:])
+        elif jobs==["--clips"]:
             from survey_clips import record
             record(app,Capture)
         else:

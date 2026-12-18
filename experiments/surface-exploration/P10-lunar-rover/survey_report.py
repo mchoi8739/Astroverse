@@ -23,9 +23,10 @@ def wilson(misses,n):
     return max(0.,center-half),min(1.,center+half)
 
 
-def read_run(seed,tool,check_scene=True):
+def read_run(seed,tool,check_scene=True,*,output=None):
     path = ROOT/str(seed)/tool
-    r = json.loads((path/"run.json").read_text())
+    output = output or path
+    r = json.loads((output/"run.json").read_text())
     meta = json.loads((path/"input.json").read_text())
     if (r["tool"],r["seed"])!=(tool,seed) or any(meta[k]!=r[k] for k in meta):
         raise ValueError(f"Wrong trial identity for {seed} {tool}")
@@ -40,7 +41,7 @@ def read_run(seed,tool,check_scene=True):
         layer = stage.GetRootLayer().customLayerData
         if (layer["seed"],layer["activeTool"])!=(seed,tool):
             raise ValueError("Wrong scene header")
-    data = np.load(path/"drives.npy",allow_pickle=False)
+    data = np.load(output/"drives.npy",allow_pickle=False)
     if len(data)!=r["steps"] or not 0<len(data)<=7830 or not math.isfinite(r["peak_N"]):
         raise ValueError("Incomplete survey telemetry")
     soil = rock = 0.
@@ -84,11 +85,11 @@ def matrix(rows,seeds=SEEDS):
     return {t:[group[s] for s in seeds] for t,group in groups.items()}
 
 
-def per_motor(rows):
+def per_motor(rows,*,root=ROOT):
     """Report each motor separately, including both actuators on the hybrid."""
     for row in rows:
         t,s = row["tool"],row["seed"]
-        data = np.load(ROOT/str(s)/t/"drives.npy",allow_pickle=False)
+        data = np.load(root/str(s)/t/"drives.npy",allow_pickle=False)
         tau,omega,power,margin = signals(t,data)
         if not math.isclose(power.sum()/HZ,row["energy_J"],rel_tol=1e-9):
             raise ValueError("Drive energy did not reconcile")
@@ -138,9 +139,9 @@ def summarize(rows):
     return out
 
 
-def paired(groups,draws=20000):
-    """Bootstrap whole matched triplets, retaining stops and between-tool covariance."""
-    n = len(groups[TOOLS[0]])
+def paired(groups,draws=20000,*,include_stops=False):
+    """Bootstrap whole matched packings, retaining stops and covariance."""
+    n = len(next(iter(groups.values())))
     sample = np.random.default_rng(731).integers(0,n,(draws,n))
     scores = {}
     for t,rows in groups.items():
@@ -149,22 +150,26 @@ def paired(groups,draws=20000):
         mixed = values(rows,"mixed")[sample]
         scores[t] = dict(mean_g=g.mean(axis=1),g_per_J=g.sum(axis=1)/j.sum(axis=1),
                          mixed_fail_pct=100*(1-mixed.mean(axis=1)))
+        if include_stops:
+            scores[t]["overload_pct"] = 100*np.array([r["status"]=="overload" for r in rows])[sample].mean(axis=1)
+            scores[t]["J_per_attempt"] = j.mean(axis=1)
+            scores[t]["motor_W"] = j.sum(axis=1)/values(rows,"seconds")[sample].sum(axis=1)
     avg = {t:summarize(r) for t,r in groups.items()}
-    for a,b in itertools.combinations(TOOLS,2):
+    for a,b in itertools.combinations(groups,2):
         for k in scores[a]:
             low,high = np.quantile(scores[a][k]-scores[b][k],[.025,.975])
             yield dict(first=a,second=b,metric=k,delta=avg[a][k]-avg[b][k],low=low,high=high)
 
 
-def write(name,rows):
-    temp = ROOT/(name+".tmp")
+def write(name,rows,*,root=ROOT):
+    temp = root/(name+".tmp")
     with temp.open("w",newline="",encoding="utf-8") as f:
         writer = csv.DictWriter(f,fieldnames=list(rows[0]))
         writer.writeheader()
         for row in rows:
             writer.writerow({k:round(float(x),8) if isinstance(x,(float,np.floating)) else x
                              for k,x in row.items()})
-    temp.replace(ROOT/name)
+    temp.replace(root/name)
 
 
 def report(movie=False):

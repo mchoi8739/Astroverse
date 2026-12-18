@@ -15,13 +15,15 @@
 | Collector screening | [Five reference tools](scoops.md) and [four powered variants](fingers.md) | Compared nine mechanisms across three pilot packings. |
 | Combined collector | [Talon + Sweep](hybrid.md) | Added two independent drives, a tenth tool and nine same-hardware control trials. |
 | Energy and reliability | [100 matched packings](survey.md) | Compared three finalists on 300 attempts including load stops. The first three seeds are part of the 100. |
+| Contact feedback | [Fixed and adaptive Talon](adaptive.md) | Replayed the 100 original Talon cases and ran 100 paired adaptive cuts. Preserved the 15 N stop and tracked mixed returns separately. |
 
 ## Current decision
 
-Use Talon as the baseline for an instrumented test. In [300 paired-study attempts](survey.md#results) it returned 49.72 g per attempt and 0.821 g per estimated joule. Sweep recovered slightly more rock. The hybrid returned 68.29 g per completed cycle but its 32 load stops pulled the all-attempt average down to 46.44 g. The failure-rate differences remain uncertain. The [38.2 s comparison](survey.md#comparison-movie) shows a mixed transfer, a load stop and all 100 outcomes for each tool.
+Use Talon as the selected collector. In [200 paired attempts](adaptive.md#results), feedback cut load stops from 22 to 12. Soil-only returns rose from 2 to 11, leaving 77 mixed samples versus 76 on fixed commands. Estimated yield was 0.797 versus 0.821 g/J. Keep fixed Talon as the efficiency reference and use adaptive control to study interruptions. The [57.9 s comparison](adaptive.md#comparison-movie) includes successful transfers and a new stop. The [earlier survey](survey.md#results) documents the hardware selection.
 
 ## Open verification
 
+- [ ] Separate boom relief from claw delay and test on fresh packings. Investigate the nine lost rock returns. Measure recovery cost after a stop.
 - [ ] Measure motor current and gearbox losses on hardware. Check high-load transients and calibrate the particle model against a regolith simulant.
 - [ ] Test repeated cuts into a disturbed surface. Retain 200 g of soil and 50 g of chips per site. Confirm three labelled bins close and remain isolated.
 - [ ] Demonstrate a loaded 10° restart and controlled descent. Compare slip, travel time and braking with the flat run.
