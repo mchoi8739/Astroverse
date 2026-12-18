@@ -18,6 +18,8 @@ From left to right, the blue, orange and white spheres represent Earth, Mars and
 | Run live lunar physics | `.\launch.cmd Moon` or `.\launch.cmd`, then press Play |
 | Drive the [P10 rover](../experiments/surface-exploration/P10-lunar-rover/README.md) | `.\launch.cmd Rover` |
 | Test rover physics without a window | `.\launch.cmd Rover --check` |
+| Run the [P10-SR arm demonstration](../experiments/surface-exploration/P10-lunar-rover/sample-return.md) | `.\launch.cmd SR` |
+| Verify a full payload in P10-SR | `.\launch.cmd SR --check --payload 1` |
 | Generate both scenes | `.\.venv\Scripts\python.exe gravity.py` |
 | Select the CPU | `.\.venv\Scripts\python.exe gravity.py --device cpu` |
 | Select the GPU | `.\.venv\Scripts\python.exe gravity.py --device cuda:0` |

@@ -15,7 +15,7 @@
 | Delivery | Stop within 1 m of a marked handoff point, with all bins present and no lander contact. |
 | Time and power | Finish within 120 min in one daylight sortie. Plan for 30 min travel, 45 min sampling and 45 min of inspection, handling and contingency. Budget 20% extra energy. No solar credit. |
 
-Start the first simulator run with the original wheel radius, track width and wheelbase. Use a 10 m flat segment to compare results against the original 44 kg model. The existing prototype has no sampler. No sample-return mission has been run.
+The [P10-SR arm demonstrator](sample-return.md) retains the wheel radius, track width and wheelbase of the original 44 kg model. It has passed flat-pad motion and contact checks. No full sample-return mission has been run.
 
 ## Vehicle layout and sample flow
 
