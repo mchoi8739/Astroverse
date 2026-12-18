@@ -13,7 +13,15 @@ SLIDE = sr.ROOT + "/ShutterDrive"
 S = sr.BUCKET + "/"
 
 
-def folder(tool, seed, relief=False, held_open=False):
+def folder(tool, seed, relief=False, held_open=False, disable=None):
+    if disable and tool!="hybrid":
+        raise ValueError("Only hybrid trials support separate drive controls")
+    if tool=="hybrid":
+        from finger_tools import HYBRID_ROOT
+        if relief or held_open or disable not in (None,"talon","sweep","both"):
+            raise ValueError("Invalid hybrid trial profile")
+        base = HYBRID_ROOT/("disable-"+disable) if disable else HYBRID_ROOT
+        return base/str(int(seed))/tool
     if held_open and (relief or tool in TOOLS):
         raise ValueError("Use the open control only with standard powered tools")
     if tool not in TOOLS:
@@ -100,7 +108,7 @@ def hood(stage, liner):
 def build(tool, seed=reg.SEED):
     if tool not in TOOLS:
         import finger_tools
-        if tool not in finger_tools.TOOLS:
+        if tool not in finger_tools.DRIVES:
             raise ValueError(tool)
         return finger_tools.build(tool, seed)
     stage = reg.build(seed)
@@ -119,8 +127,8 @@ def captures(tool, u, v, w):
     return .031 < u < .100 and abs(v) < .054 and -.021 < w < .026
 
 
-def generate(tool, seed, relief=False, held_open=False):
-    path = folder(tool, seed, relief, held_open)
+def generate(tool, seed, relief=False, held_open=False, disable=None):
+    path = folder(tool, seed, relief, held_open, disable)
     path.mkdir(parents=True, exist_ok=True)
     stage = build(tool, seed)
     if relief:

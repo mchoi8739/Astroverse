@@ -4,6 +4,8 @@
 
 **Does closing the tool help?** A pivoting claw gave the highest mean traced mass. The auxiliary sweep arm returned the most rock. Only the two side hands actually interleaved throughout the loaded carry. A high closure percentage by itself was a poor predictor of yield.
 
+The [Talon + Sweep follow-up](hybrid.md) combines both drives on a single wrist and compares the resulting tool with these nine designs.
+
 ## Mechanisms
 
 All four [designs](finger_tools.py) keep the original 120 mm pan width and two-sided wrist. Moving elements are rigid links with their own mass, inertia, limits and force drives. PhysX computes their actual travel. The controller never repositions a particle. It starts closing near the end of the cut, keeps the command through folding, and reopens the tool during the one-second hold above the bin. The scoop then tips downward through the fork.

@@ -11,13 +11,13 @@ NAMES = ("Pivoting claw", "Opposing hands", "Vertical comb", "Sweeper and pan")
 INK, DIM, LIT, BASE, BACK = "f1f6fa", "aec1ca", "70dac4", "14222e", "09121b"
 
 
-def bench(isaac):
+def bench(isaac, hybrid=False):
     import sr_model as sr
     import regolith as reg
     import finger_tools as ft
     from lunar_ground import textures
-    for tool in TOOLS:
-        path = ROOT/"bench"/tool
+    for tool in (("hybrid",) if hybrid else TOOLS):
+        path = (ft.HYBRID_ROOT if hybrid else ROOT)/"bench"/tool
         path.mkdir(parents=True,exist_ok=True)
         textures(path)
         stage = sr.build(0.)
@@ -27,7 +27,10 @@ def bench(isaac):
         layer.customLayerData = dict(layer.customLayerData,bench=True)
         if not layer.Export(str(path/"Fixture.usda")):
             raise RuntimeError("Bench stage export failed")
-    subprocess.run([str(isaac),"-B",str(Path(__file__).with_name("finger_bench.py"))],check=True)
+    command = [str(isaac),"-B",str(Path(__file__).with_name("finger_bench.py"))]
+    subprocess.run(command+(["--hybrid"] if hybrid else []),check=True)
+    if hybrid:
+        return
     inputs, measured = [],[]
     encoder = os.environ.get("FFMPEG_EXE")
     if not encoder:

@@ -10,6 +10,8 @@ from scoop_tools import S, section
 
 TOOLS = ("talon", "weave", "zipper", "sweep")
 ROOT = sr.OUT / "fingers"
+HYBRID_ROOT = sr.OUT / "hybrid"
+BRUSH_LENGTH = .095
 
 
 @dataclass(frozen=True)
@@ -42,8 +44,29 @@ DRIVES = {
     "weave": tuple(Drive(name, (.065,s*.049,.031), "X", -s*78.,0.,.062)
                    for name,s in (("HandL",1), ("HandR",-1))),
     "zipper": (Drive("Comb", (.091,0,.026), "Z", .047,0.,2.),),
-    "sweep": (Drive("SweepArm", (.066,0,.042), "Y", -83.,5.,.130),)
+    "sweep": (Drive("SweepArm", (.066,0,.042), "Y", -83.,5.,.130),),
+    "hybrid": (Drive("HybridClaw", (.037,0,.035), "Y", -48.,0.,.115),
+                 Drive("HybridBrush", (.061,0,.080), "Y", -44.,-4.,.130))
 }
+
+
+def hybrid_targets(phase, t, disable=None):
+    """Return independent claw and brush targets on a fixed time schedule."""
+    claw = brush = 0.
+    if phase == "CUT":
+        brush = max(0., (t-.89)/.11)
+    elif phase == "BRAKE":
+        claw, brush = t, 1.
+    elif phase in ("CURL", "LIFT", "TRANSFER", "FOLD"):
+        claw = brush = 1.
+    elif phase == "HOLD":
+        claw = max(0., 1.-t/.45)
+        brush = min(1., (1.-t)/.55)
+    if disable in ("talon", "both"):
+        claw = 0.
+    if disable in ("sweep", "both"):
+        brush = 0.
+    return claw, brush
 
 
 def closure(name, phase, t):
@@ -135,17 +158,28 @@ def install(stage, tool):
         x,y,z = spec.origin
         parts = []
         if spec.axis=="Y":
+            prefix = spec.name if tool=="hybrid" else ""
             for s,tag in ((-1,"R"),(1,"L")):
-                fixed(stage,mat,"ArmMount"+tag,(x,s*.057,z/2),(.014,.006,z+.013))
-                pin(stage,sr.BUCKET,"Pivot"+tag,(x,s*.057,z),"Y",.012,.008)
+                fixed(stage,mat,prefix+"ArmMount"+tag,(x,s*.057,z/2),(.014,.006,z+.013))
+                pin(stage,sr.BUCKET,prefix+"Pivot"+tag,(x,s*.057,z),"Y",.012,.008)
             pin(stage,spec.body,"Axle",(0,0,0),"Y",.118,.003)
             parts.append(("BandHub",(0,0,0),(.009,.098,.009)))
-        if tool=="talon":
+        if tool=="talon" or spec.name=="HybridClaw":
             lower_teeth(stage,mat,5,.022,.010)
             for i in range(4):
                 lane = (i-1.5)*.022
                 parts.extend([(f"Finger{i}",(.0275,lane,0),(.055,.007,.006)),
                               (f"BandTip{i}",(.055,lane,-.030),(.006,.007,.065))])
+        elif spec.name=="HybridBrush":
+            # A high shaft stays above the claw. Five paired rigid tips sweep
+            # through its three gaps and two outer lanes if either motor stalls.
+            for i in range(5):
+                lane = (i-2)*.022
+                parts.extend([(f"Strut{i}",(0,lane,-.038),(.006,.006,.076)),
+                              (f"Pad{i}",(0,lane,-.076),(.007,.010,.005))])
+                for k in (-1,1):
+                    parts.append((f"Bristle{i}_{int(k>0)}",(0,lane+k*.0028,-BRUSH_LENGTH+.009),
+                                  (.004,.004,.018)))
         elif tool=="zipper":
             lower_teeth(stage,mat,6,.018,.009)
             for s,tag in ((-1,"R"),(1,"L")):

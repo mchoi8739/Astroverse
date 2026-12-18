@@ -3,7 +3,7 @@ import math
 import numpy as np
 from pxr import UsdGeom, UsdPhysics
 
-from finger_tools import DRIVES, closure
+from finger_tools import BRUSH_LENGTH, DRIVES, closure, hybrid_targets
 from sr_model import BOOM, BUCKET
 from wrist_clearance import _solids
 from audit_open import _boxes, _oriented_gap
@@ -43,7 +43,7 @@ def engagement(tool, matrices):
         return 1000*(b.Transform((0,.060,-.0195))[1]-a.Transform((0,-.060,-.0195))[1])
     if tool=="sweep":
         return 1000*matrices[0].Transform((0,0,-.058))[0]
-    tip = (.055,0,-.0625) if tool=="talon" else (0,0,-.0535)
+    tip = (.055,0,-.0625) if tool in ("talon","hybrid") else (0,0,-.0535)
     x,_,z = matrices[0].Transform(tip)
     return 1000*min(.100-x,x-.080,-.0205-.275*(x-.080)-z)
 
@@ -77,7 +77,12 @@ class FingerControl:
             self.poses.append(UsdGeom.Xformable(body))
             self.bounds.append(Bounds(stage,d.body))
 
-    def command(self,phase,t):
+    def command(self,phase,t,disable=None):
+        if self.tool=="hybrid":
+            self.goal = hybrid_targets(phase,t,disable)
+            for attr,spec,q in zip(self.targets,self.links,self.goal):
+                attr.Set(spec.target(q))
+            return
         self.goal = closure(self.tool,phase,t)
         for attr,spec in zip(self.targets,self.links):
             attr.Set(spec.target(self.goal))
@@ -89,6 +94,8 @@ class FingerControl:
         relative = [m*cup for m in bodies]
         self.positions = [link_state(d,m) for d,m in zip(self.links,relative)]
         self.metric = engagement(self.tool,relative)
+        if self.tool=="hybrid":
+            self.brush_x = 1000*relative[1].Transform((0,0,-BRUSH_LENGTH))[0]
         s = self.stats
         s["steps"] += 1
         s["max_close"] = max(s["max_close"],min(self.positions))
@@ -108,6 +115,9 @@ class FingerControl:
             s["min_fork_mm"] = min(s["min_fork_mm"],1000*fork)
 
     def snapshot(self):
+        if self.tool=="hybrid":
+            return {"target_close":self.goal, "actual_close":self.positions,
+                    "engagement_mm":self.metric, "broom_x_mm":self.brush_x}
         field = "broom_x_mm" if self.tool=="sweep" else "engagement_mm"
         return {"target_close":self.goal, "actual_close":self.positions,field:self.metric}
 

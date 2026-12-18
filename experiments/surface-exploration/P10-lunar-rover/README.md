@@ -4,6 +4,8 @@
 
 **Can a rover drive ten metres and stop reliably in lunar gravity?**
 
+[Compare Talon + Sweep against all nine earlier tools](hybrid.md). Run `.\launch.cmd Hybrid --seeds 731 732 733` for the three matched trials. In the recorded close-up, watch the brush sweep back through the open claw, then follow both drives as the claw closes.
+
 [Watch three interdigitating collectors and a powered sweep arm](fingers.md) close without a load, then compare what they deliver on the same slope. Run `.\launch.cmd Fingers --bench` for the unloaded motion or `.\launch.cmd Fingers --seeds 733` for all four collection trials.
 
 [Compare five sampling tools](scoops.md) on the same open slope. The original scoop, toothed bucket, rake, hood and sliding gate use the same arm. Run `.\launch.cmd Scoops --seeds 733` to reproduce the five-way trial, then `.\launch.cmd Scoops --tool excavator --seeds 733 --play` to inspect the bucket.
@@ -25,7 +27,7 @@ The [Windows launcher](../../../launch.cmd) builds scenes with the repository's 
 | Simulate motion | NVIDIA Isaac Sim, PhysX (`omni.physx`) | PhysX runs on the CPU at 60 Hz for the [flat track](drive.py) and 120 Hz for the [arm](sr_drive.py) and [sampling run](collect.py). Contact reports track wheel loads and scoop contact with soil and rock chips. |
 | Drive and inspect | Omniverse Kit, `carb.input`, `omni.ui`, `omni.timeline` | The [driver](controls.py) handles keyboard input and camera changes. The [sampling display](collect_view.py) shows scoop load, contact force and bin contents. |
 | Render the replay | OpenUSD `UsdShade` and `UsdLux`, NVIDIA RTX | The [recorder](regolith_replay.py) saves body positions and orientations at 20 Hz. The [RTX viewer](lunar_view.py) renders this motion with [procedural textures](lunar_ground.py), [lighting and cameras](lunar_look.py). |
-| Export video | FFmpeg 7.1 with `libx264` | Only `.\launch.cmd Lunar --video` needs the encoder. It converts viewport frames to a 1080p H.264 MP4. Our [export setup](regolith.md#export-a-movie) uses the executable supplied by `imageio-ffmpeg` 0.6.0. |
+| Export video | FFmpeg 7.1 with `libx264` | The video, bench and montage commands use FFmpeg to encode RTX frames and compose comparisons. Our [export setup](regolith.md#export-a-movie) uses the executable supplied by `imageio-ffmpeg` 0.6.0. |
 | Check the results | Python `unittest`, NumPy, OpenUSD | [Regression tests](regolith.md#regression-tests) cover the model and scoop motion. The [replay audit](audit_open.py) measures particle displacement and checks that the fork and scoop clear the chassis. |
 
 See the [Windows setup guide](../../../docs/setup.md) for `uv` and `pip` commands. The shared [requirements file](../../../requirements.txt) also pins NVIDIA Warp for the [free-fall experiment](../../../gravity.py). P10 does not import Warp directly.

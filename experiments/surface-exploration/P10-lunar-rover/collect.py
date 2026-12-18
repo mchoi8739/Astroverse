@@ -29,7 +29,7 @@ STEPS = [
 ]
 
 
-def run(app, stage, gui, trial=None, held_open=False):
+def run(app, stage, gui, trial=None, held_open=False, disable=None):
     import omni.physx
     from pxr import PhysxSchema, PhysicsSchemaTools, UsdPhysics, UsdGeom
     from sr_drive import Rig, CUTOFF
@@ -138,7 +138,7 @@ def run(app, stage, gui, trial=None, held_open=False):
                 if slide is not None:
                     slide.Set(shutter_target(label,t))
                 if active and not held_open:
-                    active.command(label,t)
+                    active.command(label,t,disable)
                 simulation.update_simulation(1/HZ,tick/HZ)
                 simulation.update_transformations(True,True,True,False)
                 tick += 1
@@ -220,6 +220,8 @@ def run(app, stage, gui, trial=None, held_open=False):
             summary["tool"] = tool
             if active:
                 summary["held_open"] = held_open
+                if tool=="hybrid":
+                    summary["disable"] = disable
                 summary["mechanism"] = active.report()
             summary["shallow_cut"] = relief
             summary["both_materials"] = all(masses(final))
@@ -240,7 +242,7 @@ def run(app, stage, gui, trial=None, held_open=False):
         simulation.reset_simulation()
 
 
-def main(app, gui, trial=None, held_open=False):
+def main(app, gui, trial=None, held_open=False, disable=None):
     import omni.usd
     from sr_model import OUT
     ctx = omni.usd.get_context()
@@ -251,7 +253,7 @@ def main(app, gui, trial=None, held_open=False):
         app.update()
     stage = ctx.get_stage()
     stage.SetEditTarget(stage.GetSessionLayer())
-    run(app,stage,gui,trial,held_open)
+    run(app,stage,gui,trial,held_open,disable)
 
 
 if __name__ == "__main__":
@@ -261,6 +263,7 @@ if __name__ == "__main__":
     parser.add_argument("--seed", type=int, default=731)
     parser.add_argument("--relief", action="store_true")
     parser.add_argument("--held-open", action="store_true")
+    parser.add_argument("--disable", choices=("talon","sweep","both"))
     args = parser.parse_args()
     if args.trial and not args.check:
         parser.error("Comparison trials require --check")
@@ -269,8 +272,8 @@ if __name__ == "__main__":
     app = SimulationApp({"headless": args.check})
     try:
         from scoop_tools import folder
-        trial = folder(args.trial, args.seed, args.relief, args.held_open) if args.trial else None
-        main(app, not args.check, trial, args.held_open)
+        trial = folder(args.trial, args.seed, args.relief, args.held_open, args.disable) if args.trial else None
+        main(app, not args.check, trial, args.held_open, args.disable)
     except Exception:
         import traceback
         traceback.print_exc()

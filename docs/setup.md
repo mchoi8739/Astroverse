@@ -27,6 +27,8 @@ From left to right, the blue, orange and white spheres represent Earth, Mars and
 | Cycle the [three interdigitating tools and the sweep arm](../experiments/surface-exploration/P10-lunar-rover/fingers.md) without soil and export a four-way video | `.\launch.cmd Fingers --bench` |
 | Run the four powered tools on the same packings as the five reference tools | `.\launch.cmd Fingers --seeds 731 732 733` |
 | Compare all nine tools after both sets have run | `.\launch.cmd Fingers --compare --seeds 731 732 733` |
+| Run the [Talon + Sweep hybrid](../experiments/surface-exploration/P10-lunar-rover/hybrid.md) in its own output folder | `.\launch.cmd Hybrid --seeds 731 732 733` |
+| Audit ten tools after running Scoops, Fingers and Hybrid | `.\launch.cmd Hybrid --compare --seeds 731 732 733` |
 | Watch the latest successful take with RTX materials and moving cameras | `.\launch.cmd Lunar` |
 | Export eight 1600 × 900 PNG frames including the open cut and downward pour | `.\launch.cmd Lunar --stills` |
 | [Export the current scene to an MP4](../experiments/surface-exploration/P10-lunar-rover/regolith.md) with FFmpeg | `.\launch.cmd Lunar --video` |

@@ -23,12 +23,41 @@ COLUMNS = ("seed", "tool", "profile", "status", "count", "peak_N", "stop_s", "cu
            "wrist_mm", "chassis_mm", "shutter_mm")
 MOTION = ("fold_close_pct", "hold_close_pct", "comb_overlap_mm", "broom_stroke_mm",
           "moving_gap_mm", "moving_fork_mm", "engaged_pct")
+PAIR = ("claw_fold_pct", "brush_fold_pct", "claw_hold_pct", "brush_hold_pct",
+        "brush_at_cut_mm")
 
 
-def summarize(tool, seed, relief=False, held_open=False):
+def audit_hybrid(take, phases, disable):
+    """Check both command channels and the independently recorded relative poses."""
+    from math import isclose
+    from finger_control import link_state
+    from sr_model import BUCKET
+    pan = UsdGeom.Xformable(take.GetPrimAtPath(BUCKET))
+    if not {"CUT","BRAKE","LIFT","FOLD","HOLD"}.issubset(phases):
+        raise ValueError("Incomplete hybrid sequence")
+    for label,phase in phases.items():
+        frame = round(phase["time_s"]*take.GetTimeCodesPerSecond())
+        inverse = pan.GetLocalTransformation(frame).GetInverse()
+        expected = ft.hybrid_targets(label,1.,disable)
+        for spec,target,command,measured in zip(ft.DRIVES["hybrid"],expected,
+                phase["target_close"],phase["actual_close"],strict=True):
+            if not isclose(target,command,abs_tol=1e-6):
+                raise ValueError("Hybrid joint command mismatch at "+label)
+            link = UsdGeom.Xformable(take.GetPrimAtPath(spec.body))
+            q = link_state(spec,link.GetLocalTransformation(frame)*inverse)
+            if not isclose(q,measured,abs_tol=1e-5):
+                raise ValueError("Hybrid replay mismatch at "+label)
+
+
+def summarize(tool, seed, relief=False, held_open=False, disable=None):
     """Never substitute a prior replay for an interrupted or overloaded run."""
-    path = folder(tool, seed, relief, held_open)
+    path = folder(tool, seed, relief, held_open, disable)
     row = dict(seed=seed, tool=tool, profile="open" if held_open else "shallow" if relief else "standard")
+    if disable:
+        row["profile"] = "disable-"+disable
+        original = folder(tool,seed)/"Regolith_check.usda"
+        if original.read_bytes() != (path/"Regolith_check.usda").read_bytes():
+            raise ValueError("Control must use the same fixture and packing as the standard run")
     log = (path/"trial.log").read_text(encoding="utf-8", errors="replace")
     stop = re.search(r"Tool overload at (\w+) ([\d.]+)s: ([\d.]+) N", log)
     if stop:
@@ -36,7 +65,7 @@ def summarize(tool, seed, relief=False, held_open=False):
     if "TRIAL_COMPLETE" not in log:
         raise RuntimeError(f"Unfinished run in {path}")
     result = json.loads((path/"Regolith-check.json").read_text(encoding="utf-8"))
-    if result.get("held_open",False)!=held_open:
+    if result.get("held_open",False)!=held_open or result.get("disable")!=disable:
         raise ValueError("Wrong control mode")
     if (result["tool"], result["seed"], result.get("shallow_cut",False)) != (tool, seed, relief):
         raise ValueError("Tool, seed or cut profile mismatch")
@@ -54,7 +83,7 @@ def summarize(tool, seed, relief=False, held_open=False):
         found = [name for name,prim in signatures.items() if stage.GetPrimAtPath(prim)]
         if (found or ["original"]) != [tool]:
             raise ValueError("Wrong end effector in scene or replay")
-        if tool in ft.TOOLS and (meta.get("activeTool")!=tool or
+        if tool in ft.DRIVES and (meta.get("activeTool")!=tool or
                 not all(stage.GetPrimAtPath(d.body) for d in ft.DRIVES[tool])):
             raise ValueError("Missing moving link")
     if result["wrist"]["steps"] != 7830 or result["hz"] != 120:
@@ -76,7 +105,7 @@ def summarize(tool, seed, relief=False, held_open=False):
         row[phase.lower()+"_g"] = round(sum(phases[phase]["scoop_g"]),2)
     if tool == "gate":
         row["shutter_mm"] = round(phases["FOLD"]["shutter_travel_mm"],2)
-    if tool in ft.TOOLS:
+    if tool in ft.DRIVES:
         stats = result["mechanism"]
         if (stats["steps"]!=7830 or stats["min_gap_mm"]<=0 or stats["min_fork_mm"]<5
                 or stats["carry_steps"]!=2976):
@@ -86,25 +115,33 @@ def summarize(tool, seed, relief=False, held_open=False):
                    hold_close_pct=round(100*max(phases["HOLD"]["actual_close"]),2),
                    moving_gap_mm=round(stats["min_gap_mm"],3),
                    moving_fork_mm=round(stats["min_fork_mm"],3))
-        if tool=="sweep":
+        if tool=="hybrid":
+            audit_hybrid(take, phases, disable)
+            for i,link in enumerate(("claw","brush")):
+                for phase in ("FOLD","HOLD"):
+                    row[f"{link}_{phase.lower()}_pct"] = round(100*phases[phase]["actual_close"][i],2)
+            row["brush_at_cut_mm"] = round(phases["ALIGN"]["broom_x_mm"]-phases["CUT"]["broom_x_mm"],2)
+        if tool in ("sweep","hybrid"):
             row["broom_stroke_mm"] = round(phases["ALIGN"]["broom_x_mm"]-fold["broom_x_mm"],2)
-        else:
+        if tool!="sweep":
             row["comb_overlap_mm"] = round(fold["engagement_mm"],2)
             row["engaged_pct"] = round(100*stats["engaged_steps"]/stats["carry_steps"],2)
     return row
 
 
-def solve(tool, seed, relief=False, held_open=False):
-    path = folder(tool, seed, relief, held_open)
+def solve(tool, seed, relief=False, held_open=False, disable=None):
+    path = folder(tool, seed, relief, held_open, disable)
     path.mkdir(exist_ok=True,parents=True)
     log = path/"trial.log"
     log.write_text("Preparing scene", encoding="utf-8")
-    generate(tool, seed, relief, held_open)
+    generate(tool, seed, relief, held_open, disable)
     args = [str(ISAAC),"-B",str(HERE/"collect.py"),"--check","--trial",tool,"--seed",str(seed)]
     if relief:
         args.append("--relief")
     if held_open:
         args.append("--held-open")
+    if disable:
+        args.extend(["--disable",disable])
     with log.open("w", encoding="utf-8") as stream:
         result = subprocess.run(args,stdout=stream,stderr=subprocess.STDOUT)
     if result.returncode and not re.search(r"Tool overload at (\w+) ([\d.]+)s: ([\d.]+) N",
@@ -114,8 +151,9 @@ def solve(tool, seed, relief=False, held_open=False):
 
 def write_table(rows, filename):
     with filename.open("w", newline="", encoding="utf-8") as dst:
-        motion = any(row["tool"] in ft.TOOLS for row in rows)
-        writer = csv.DictWriter(dst, fieldnames=COLUMNS + (MOTION if motion else ()))
+        motion = any(row["tool"] in ft.DRIVES for row in rows)
+        pair = any(row["tool"]=="hybrid" for row in rows)
+        writer = csv.DictWriter(dst, fieldnames=COLUMNS + (MOTION if motion else ()) + (PAIR if pair else ()))
         writer.writeheader()
         writer.writerows(rows)
 
@@ -135,21 +173,23 @@ def packing(path):
     return digest.digest()
 
 
-def compare(seeds):
+def compare(seeds, hybrid=False):
     """Score the saved trials only. Never regenerate the reference tools implicitly."""
     if len(set(seeds))!=len(seeds):
         raise ValueError("Duplicate seeds would double-count attempts")
+    tools = TOOLS + ft.TOOLS + (("hybrid",) if hybrid else ())
+    base = ft.HYBRID_ROOT if hybrid else ft.ROOT
     rows = []
     for seed in seeds:
         reference = packing(folder("original",seed))
-        for tool in TOOLS+ft.TOOLS:
+        for tool in tools:
             if packing(folder(tool,seed))!=reference:
                 raise ValueError(f"Different initial conditions for {tool} at seed {seed}")
             rows.append(summarize(tool,seed))
     tag = "-".join(map(str,seeds))
-    write_table(rows,ft.ROOT/f"all-tools-{tag}.csv")
+    write_table(rows,base/f"all-tools-{tag}.csv")
     totals = []
-    for tool in TOOLS+ft.TOOLS:
+    for tool in tools:
         group = [r for r in rows if r["tool"]==tool]
         item = dict(tool=tool,attempts=len(group),
                     complete=sum(r["status"]=="complete" for r in group),
@@ -158,7 +198,7 @@ def compare(seeds):
             item["mean_"+key] = round(mean(r.get(key,0.) for r in group),2)
         totals.append(item)
     totals.sort(key=lambda row:row["mean_total_g"],reverse=True)
-    with (ft.ROOT/f"means-{tag}.csv").open("w",newline="",encoding="utf-8") as dst:
+    with (base/f"means-{tag}.csv").open("w",newline="",encoding="utf-8") as dst:
         writer = csv.DictWriter(dst,fieldnames=list(totals[0]))
         writer.writeheader()
         writer.writerows(totals)
