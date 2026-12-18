@@ -12,7 +12,7 @@ from isaacsim import SimulationApp
 OUT = Path(__file__).resolve().parents[3]/"out"
 
 
-def movie(app, vp, timeline, stage):
+def movie(app, vp, timeline, stage, study=None):
     from omni.kit.viewport.utility import capture_viewport_to_buffer
 
     ffmpeg = os.environ.get("FFMPEG_EXE") or shutil.which("ffmpeg")
@@ -23,8 +23,17 @@ def movie(app, vp, timeline, stage):
     fps = int(stage.GetTimeCodesPerSecond())
     first = int(stage.GetStartTimeCode())
     count = int(stage.GetEndTimeCode())-first
+    frames = range(first, first+count)
+    cuts = {first,197,424,880,1060,1200}
     output = OUT/"P10-SR-Lunar.mp4"
-    temp = OUT/"P10-SR-Lunar.partial.mp4"
+    if study:
+        from scoop_render import CLIPS, STUDY_CAM
+        vp.camera_path = STUDY_CAM
+        frames = [f for a,b in CLIPS for f in range(a,b)]
+        cuts = {a for a,b in CLIPS}
+        count = len(frames)
+        output = study/"Study.mp4"
+    temp = output.with_suffix(".partial.mp4")
     timeline.pause()
     vp.set_texture_resolution((1920,1080))
     pointer = ctypes.pythonapi.PyCapsule_GetPointer
@@ -42,10 +51,9 @@ def movie(app, vp, timeline, stage):
     encoder = None
     try:
         # End is the loop boundary. Avoid duplicating it as an extra video frame.
-        for index in range(count):
-            frame = first+index
+        for index,frame in enumerate(frames):
             timeline.set_current_time(frame/fps)
-            for _ in range(32 if frame in (first,197,424,880,1060,1200) else 2):
+            for _ in range(32 if frame in cuts else 2):
                 app.update()
             request = capture_viewport_to_buffer(vp,receive)
             for _ in range(120):
@@ -78,13 +86,14 @@ def movie(app, vp, timeline, stage):
     print("LUNAR_VIDEO_OK",output.name,count,fps,flush=True)
 
 
-def run(app, stills, video):
+def run(app, stills, video, study=None):
     import carb
     import omni.timeline
     import omni.usd
     from omni.kit.viewport.utility import get_active_viewport, capture_viewport_to_file
 
-    if not omni.usd.get_context().open_stage(str(OUT/"Lunar-Open.usdc")):
+    output = study or OUT
+    if not omni.usd.get_context().open_stage(str(output/"Lunar-Open.usdc")):
         raise RuntimeError("Cannot open the lunar take")
     for _ in range(12):
         app.update()
@@ -96,16 +105,21 @@ def run(app, stills, video):
     timeline = omni.timeline.get_timeline_interface()
     timeline.set_looping(True)
     if video:
-        movie(app,vp,timeline,omni.usd.get_context().get_stage())
+        movie(app,vp,timeline,omni.usd.get_context().get_stage(),study)
     elif stills:
         timeline.pause()
-        for t, name in ((2.2,"Rover"), (11.5,"Approach"), (18.95,"Cut"),
-                        (20.95,"Lift"), (45.5,"Hold"), (48.65,"Pour"),
-                        (51.,"Drain"), (64.8,"Sample")):
+        shots = ((2.2,"Rover"), (11.5,"Approach"), (18.95,"Cut"),
+                 (20.95,"Lift"), (45.5,"Hold"), (48.65,"Pour"),
+                 (51.,"Drain"), (64.8,"Sample"))
+        if study:
+            from scoop_render import STUDY_CAM, SHOTS
+            vp.camera_path = STUDY_CAM
+            shots = SHOTS
+        for t, name in shots:
             timeline.set_current_time(t)
             for _ in range(54):
                 app.update()
-            path = OUT/("Lunar-"+name+".png")
+            path = output/("Lunar-"+name+".png")
             before = path.stat().st_mtime_ns if path.exists() else None
             capture = capture_viewport_to_file(vp, str(path))
             for _ in range(180):
@@ -129,6 +143,7 @@ if __name__ == "__main__":
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--stills", action="store_true")
     modes.add_argument("--video", action="store_true")
+    parser.add_argument("--study", type=Path)
     args = parser.parse_args()
     sys.argv = sys.argv[:1]
     app = SimulationApp({"headless":args.stills or args.video, "hide_ui":True,
@@ -136,7 +151,7 @@ if __name__ == "__main__":
                          "window_width":1600, "window_height":900, "display_options":0,
                          "renderer":"RealTimePathTracing", "anti_aliasing":3})
     try:
-        run(app, args.stills, args.video)
+        run(app, args.stills, args.video, args.study)
     except Exception:
         import traceback
         traceback.print_exc()

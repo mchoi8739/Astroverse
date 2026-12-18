@@ -131,7 +131,7 @@ def hardware(stage, mats):
         finish = "Titanium"
         for tokens, label in (("Side Rail Wing Head Panel ArmMount Beam AftDeck", "Ceramic"),
                               ("Gear Stripe Strip ShoulderCap WristCap Band Hub Foot Battery", "Amber"),
-                              ("Lip Blade Heel Rim Bolt Guide Pivot Left Right", "Alloy"),
+                              ("Lip Blade Heel Rim Bolt Guide Pivot Left Right Tooth Tine", "Alloy"),
                               ("Optic Lamp Light", "Lens"),
                               ("Visor Drive Bezel Axle Vent Housing Opening Conduit", "Carbon"),
                               ("Tyre Tread", "Dust")):
@@ -214,6 +214,8 @@ def hardware(stage, mats):
             for a,z in enumerate((-.075,.07)):
                 cylinder(c,tag+f"Rivet{j}_{a}",(-.5+j*.059,s*.416,z),.004,.005)
         for j in range(6):
+            if j == 5 and stage.GetPrimAtPath(sr.BUCKET+"/Tooth0"):
+                continue
             cylinder(sr.BUCKET,tag+f"Fixing{j}",(.037+j*.011,s*.060,-.017),.0027,.003)
         # Tensioned, wrinkled insulation blankets below the two optics.
         n, m = 120, 26

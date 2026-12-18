@@ -4,6 +4,8 @@
 
 **Can a rover drive ten metres and stop reliably in lunar gravity?**
 
+[Compare five sampling tools](scoops.md) on the same open slope. The original scoop, toothed bucket, rake, hood and sliding gate use the same arm. Run `.\launch.cmd Scoops --seeds 733` to reproduce the five-way trial, then `.\launch.cmd Scoops --tool excavator --seeds 733 --play` to inspect the bucket.
+
 Try [scooping soil and rock chips](regolith.md) on open ground. Watch the grains scatter as the blade advances, then follow the cutting edge down through the fork above bin 1. Run `.\launch.cmd Regolith` for live physics or `.\launch.cmd Lunar` for the recorded RTX close-ups.
 
 Run `.\launch.cmd SR` to try the [P10-SR sampling arm](sample-return.md) for the [rock and regolith sample-return mission](mission.md). See the [component and motor budgets](budgets.md) for its sizing estimates. The separate flat-track prototype below still uses the original 44 kg model.

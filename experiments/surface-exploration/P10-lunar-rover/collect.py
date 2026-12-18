@@ -29,7 +29,7 @@ STEPS = [
 ]
 
 
-def run(app, stage, gui):
+def run(app, stage, gui, trial=None):
     import omni.physx
     from pxr import PhysxSchema, PhysicsSchemaTools, UsdPhysics, UsdGeom
     from sr_drive import Rig, CUTOFF
@@ -37,6 +37,10 @@ def run(app, stage, gui):
     from wrist_clearance import WristGuard
     from rover import set_motors
     from regolith import BIN_X, FLOOR, RIM, HALF, GRAINS, BIAS
+    from scoop_tools import captures, GATE, SLIDE, ANCHOR, STROKE, shutter_target
+    tool = trial.name if trial else "original"
+    output = trial or OUT
+    relief = bool(trial and stage.GetRootLayer().customLayerData.get("shallowCut", False))
     simulation = omni.physx.get_physx_interface()
     scene = PhysxSchema.PhysxSceneAPI.Apply(stage.GetPrimAtPath("/World/Physics"))
     scene.CreateTimeStepsPerSecondAttr(HZ)
@@ -60,6 +64,18 @@ def run(app, stage, gui):
                                  UsdPhysics.MassAPI(prim).GetMassAttr().Get(),
                                  UsdGeom.Xformable(prim) if rock else None)
     scoop_id = PhysicsSchemaTools.sdfPathToInt(BUCKET)
+    tools = {scoop_id}
+    slide = None
+    if tool == "gate":
+        door = stage.GetPrimAtPath(GATE)
+        PhysxSchema.PhysxContactReportAPI.Apply(door).CreateThresholdAttr(0)
+        door_api = PhysxSchema.PhysxRigidBodyAPI.Apply(door)
+        door_api.CreateSolverPositionIterationCountAttr(24)
+        door_api.CreateSolverVelocityIterationCountAttr(4)
+        door_api.CreateSleepThresholdAttr(0.)
+        tools.add(PhysicsSchemaTools.sdfPathToInt(GATE))
+        slide = UsdPhysics.DriveAPI.Get(stage.GetPrimAtPath(SLIDE), "linear").GetTargetPositionAttr()
+        shutter = UsdGeom.Xformable(door)
     touched, lifted, carried, delivered = set(), set(), set(), set()
     retained = set(parts)
     peak, tick = 0., 0
@@ -83,7 +99,7 @@ def run(app, stage, gui):
         for name, (location, _, rock) in parts.items():
             xyz = location.Get()
             u, v, w = scoop.Transform(xyz)
-            if .031 < u < .10 and abs(v)<.054 and -.021 < w < .026:
+            if captures(tool, u, v, w):
                 captured.add(name)
             if xyz[2] < .29:
                 continue
@@ -103,6 +119,10 @@ def run(app, stage, gui):
     simulation.start_simulation()
     try:
         for label, duration, goal_a, goal_p, speed in STEPS:
+            if relief and label in ("ALIGN", "CUT"):
+                goal_a = -64.8
+            if relief and label == "BRAKE":
+                goal_a = -64.5
             count = round(duration*HZ)
             set_motors(stage, (speed, speed))
             for i in range(count):
@@ -110,19 +130,27 @@ def run(app, stage, gui):
                 a = prev_a+(goal_a-prev_a)*t
                 pitch = prev_p+(goal_p-prev_p)*t
                 rig.write(a, pitch-a+BIAS)
+                if slide is not None:
+                    slide.Set(shutter_target(label,t))
                 simulation.update_simulation(1/HZ,tick/HZ)
                 simulation.update_transformations(True,True,True,False)
                 tick += 1
                 guard.check(rig.poses[BUCKET].GetLocalTransformation() *
                             rig.poses[BOOM].GetLocalTransformation().GetInverse(),label)
+                if slide is not None:
+                    frame = rig.poses[BUCKET].GetLocalTransformation().GetInverse()
+                    offset = (shutter.GetLocalTransformation()*frame).ExtractTranslation()-ANCHOR
+                    travel = -offset[2]
+                    if max(abs(offset[0]),abs(offset[1])) > .001 or not -.001 < travel < STROKE+.001:
+                        raise RuntimeError(f"Shutter left its guides at step {tick}")
                 headers, data = rig.reports.get_contact_report()
                 force = 0.
                 for h in headers:
                     if h.num_contact_data and {h.actor0,h.actor1} == {boom_id,hull_id}:
                         raise RuntimeError(f"Boom hit hopper at {tick/HZ:.3f} s")
-                    if not h.num_contact_data or scoop_id not in (h.actor0,h.actor1):
+                    if not h.num_contact_data or (h.actor0 not in tools and h.actor1 not in tools):
                         continue
-                    other = int(h.actor1 if h.actor0 == scoop_id else h.actor0)
+                    other = int(h.actor1 if h.actor0 in tools else h.actor0)
                     if other == boom_id:
                         raise RuntimeError(f"Boom contact with scoop at {tick/HZ:.3f} s")
                     if other == hull_id:
@@ -157,6 +185,10 @@ def run(app, stage, gui):
                                 relative_curl_deg=curl,
                                 tip_z_m=tip[2], scoop_g=masses(captured), bin_g=masses(inside),
                                 peak_N=peak, inside=sorted(inside)))
+            if trial:
+                history[-1]["in_scoop"] = sorted(captured)
+                if slide is not None:
+                    history[-1]["shutter_travel_mm"] = travel*1000
             print(f"RUN {label} t={tick/HZ:.2f} x={pos[0]:.3f} z={pos[2]:.3f} "
                   f"arm={actual:.1f} curl={curl:.1f} tip={tip[0]:.3f},{tip[2]:.3f} "
                   f"peak={peak:.2f} touched={len(touched)} cup={masses(captured)} "
@@ -171,46 +203,56 @@ def run(app, stage, gui):
                        mass_kg={k: mass for k, (_, mass, _) in parts.items()})
         name = "Regolith-live.json" if gui else "Regolith-check.json"
         print("Wrist",summary["wrist"],flush=True)
-        (OUT/name).write_text(json.dumps(summary,indent=2), encoding="utf-8")
+        if trial:
+            summary["tool"] = tool
+            summary["shallow_cut"] = relief
+            summary["both_materials"] = all(masses(final))
+        (output/name).write_text(json.dumps(summary,indent=2), encoding="utf-8")
         tin = rig.poses[CHASSIS].GetLocalTransformation().GetInverse()
         for key in sorted(delivered):
             x,y,z = tin.Transform(parts[key][0].Get())
             print(f"PART {key} {x:.3f} {y:.3f} {z+.42:.3f} {key in retained}",flush=True)
         print(f"RESULT soil/rock g={masses(final)} retained={sorted(final)}",flush=True)
-        if not all(masses(final)):
+        if not trial and not all(masses(final)):
             raise RuntimeError("No verified transfer of both material classes")
         if not gui:
-            take.save(OUT/"Regolith-replay.usdc")
-        print("REGOLITH_OK",flush=True)
+            take.save(output/"Regolith-replay.usdc")
+        print("TRIAL_COMPLETE" if trial else "REGOLITH_OK",flush=True)
         if gui:
             view.done(masses(final))
     finally:
         simulation.reset_simulation()
 
 
-def main(app, gui):
+def main(app, gui, trial=None):
     import omni.usd
     from sr_model import OUT
     ctx = omni.usd.get_context()
-    path = OUT / ("Regolith.usda" if gui else "Regolith_check.usda")
+    path = (trial or OUT) / ("Regolith.usda" if gui else "Regolith_check.usda")
     if not ctx.open_stage(str(path)):
         raise RuntimeError(str(path))
     for _ in range(6):
         app.update()
     stage = ctx.get_stage()
     stage.SetEditTarget(stage.GetSessionLayer())
-    run(app,stage,gui)
+    run(app,stage,gui,trial)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--trial", choices=["original","excavator","rake","hood","gate"])
+    parser.add_argument("--seed", type=int, default=731)
+    parser.add_argument("--relief", action="store_true")
     args = parser.parse_args()
+    if args.trial and not args.check:
+        parser.error("Comparison trials require --check")
     sys.argv = sys.argv[:1]
     sys.path.insert(0,str(Path(__file__).resolve().parent))
     app = SimulationApp({"headless": args.check})
     try:
-        main(app, not args.check)
+        from scoop_tools import folder
+        main(app, not args.check, folder(args.trial, args.seed, args.relief) if args.trial else None)
     except Exception:
         import traceback
         traceback.print_exc()
