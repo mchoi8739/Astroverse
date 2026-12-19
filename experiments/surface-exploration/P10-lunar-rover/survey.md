@@ -127,6 +127,8 @@ if (!$env:ISAACSIM_PATH) { $env:ISAACSIM_PATH = "C:\isaacsim" }
 
 ### Comparison movie
 
+[Download the film](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Survey-100.mp4) · [Trial data](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-300-Trials.csv) · [Telemetry and replay files](downloads.md#two-studies-on-100-matched-packings)
+
 Generate the [Talon and Sweep clips](fingers.md#run-from-powershell) and [hybrid clip](hybrid.md#watch-the-drives) for seed 733 first. Use the same [FFmpeg setup](regolith.md#export-a-movie) and Windows fonts as the earlier study.
 
 ~~~powershell

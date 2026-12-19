@@ -1,5 +1,7 @@
 # P10-SR · Five sampling tools
 
+[Comparison film](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Scoops-733.mp4) · [Trial data](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Sampling-Trials.csv) · [Individual recordings and scenes](downloads.md#collector-development)
+
 [Project](README.md) · [Physics and calibration limits](regolith.md) · [Mission](mission.md) · [Run notes](../../../docs/log/2026-12-18.md)
 
 **Which tool returns the most material per attempt?** On three matched packings the toothed bucket returned 30.52 g per attempt. It beat the original scoop on all three and brought back both soil and rock on two. The rake returned the largest single sample but stopped twice under load. These results describe this model and these packings.

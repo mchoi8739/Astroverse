@@ -1,5 +1,7 @@
 # P10-SR · Talon + Sweep
 
+[Ten-tool comparison](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Ten-733.mp4) · [Trial data](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Hybrid-Trials.csv) · [Per-seed recordings and scenes](downloads.md#collector-development)
+
 [Project](README.md) · [Five reference tools](scoops.md) · [Four powered tools](fingers.md) · [Regolith model](regolith.md) · [Notebook](../../../docs/log/2026-12-18.md)
 
 **Does adding a brush to a claw improve sample return?** With both drives active the hybrid delivered 75.19 g per attempt over three matched packings. The original Talon averaged 73.29 g. The hybrid lost 14.90 g relative to Talon on seed 731, gained 17.64 g on 732 and gained 2.97 g on 733. The original Sweep still led in rock mass. This small sample leaves the choice of hardware open.

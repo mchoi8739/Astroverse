@@ -99,6 +99,8 @@ The [runner](talon_study.py) also accepts `--run` without a mode to resume both 
 
 ## Comparison movie
 
+[Download the film](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Talon-Adaptive.mp4) · [Matched results](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/Talon-100-Pairs.csv) · [Telemetry and replay files](downloads.md#two-studies-on-100-matched-packings)
+
 Use the [FFmpeg setup](regolith.md#export-a-movie) and Windows fonts from the previous comparison.
 
 ~~~powershell

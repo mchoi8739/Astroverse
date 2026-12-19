@@ -2,6 +2,17 @@
 
 [Surface exploration](../README.md) · [Roadmap](../../../docs/roadmap.md) · [Setup](../../../docs/setup.md) · [Research log](../../../docs/log/README.md)
 
+**[Simulation library](downloads.md)** · [Individual MP4s](downloads.md#individual-mp4s) · [All release assets](https://github.com/mchoi8739/Astroverse/releases/tag/p10-sr-granular-01) · [Video index](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Video-Index.csv) · [Checksums](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/SHA256SUMS.txt)
+
+| Experiment | MP4 | Measurements |
+| --- | --- | --- |
+| [Sand, fine grains and rock](fines.md) | [Comparison](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Fine-Regolith.mp4) · [Clean close-ups](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Grain-Closeups.mp4) | [Checkpoint counts and masses](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Fines.csv) |
+| [Fixed and adaptive Talon](adaptive.md) | [Two controllers](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Talon-Adaptive.mp4) | [Paired changes](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/Talon-100-Pairs.csv) · [200 trials](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/Talon-200-Trials.csv) |
+| [Three collectors](survey.md) | [100 packings](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Survey-100.mp4) | [Summary](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Summary.csv) · [300 trials](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-300-Trials.csv) |
+| [Talon + Sweep](hybrid.md) | [All ten tools](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Ten-733.mp4) | [Means](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Ten-Means.csv) · [Trials](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Hybrid-Trials.csv) |
+| [Powered tools](fingers.md) | [Nine tools](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Nine-733.mp4) · [Four powered tools](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Fingers-733.mp4) · [Unloaded bench](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Bench.mp4) | [Trials](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Fingers-Trials.csv) |
+| [Reference tools](scoops.md) | [Five tools](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Scoops-733.mp4) | [Trials](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Sampling-Trials.csv) |
+
 ## Current experiment · Sand, fine grains and rock
 
 The [granular replay](fines.md) replaces centimeter-scale soil parcels with 300,012 sand grains and 33,638 fine grains alongside 103 rocks. A paired GPU calculation tests whether a weak attraction changes fine-grain transport. The [movie](fines.md#watch-the-cut) shows both beds, the gaps between the teeth and the retained grains in the bin.

@@ -4,9 +4,20 @@ A personal lab for space physics and robotics with NVIDIA Warp, OpenUSD and Isaa
 
 ## P10-SR · Loose sand, fines and rock
 
-[Watch the cut](experiments/surface-exploration/P10-lunar-rover/fines.md#watch-the-cut) · [Particle model and results](experiments/surface-exploration/P10-lunar-rover/fines.md) · [Rover progress](experiments/surface-exploration/P10-lunar-rover/progress.md)
+[Download the comparison film · 44 s](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Fine-Regolith.mp4) · [RTX close-ups](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Grain-Closeups.mp4) · [Particle model and results](experiments/surface-exploration/P10-lunar-rover/fines.md) · [Rover progress](experiments/surface-exploration/P10-lunar-rover/progress.md)
 
 The new GPU replay resolves 333,753 particles against the recorded Talon motion. A single illustrative transfer retained 517 sand grains, 13 fine grains and one rock. The previous controller study remains separate.
+
+### Videos and experiment data
+
+All 45 recordings have individual MP4 downloads. Browse the [simulation library](experiments/surface-exploration/P10-lunar-rover/downloads.md) or jump to [tool close-ups and individual clips](experiments/surface-exploration/P10-lunar-rover/downloads.md#individual-mp4s). The [release](https://github.com/mchoi8739/Astroverse/releases/tag/p10-sr-granular-01) also includes OpenUSD scenes, measurements and raw trajectories.
+
+| Experiment | Film | Data |
+| --- | --- | --- |
+| Loose grains | [Original and new beds](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Fine-Regolith.mp4) | [Counts and masses](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Fines.csv) |
+| Adaptive control | [Fixed and adaptive Talon](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Talon-Adaptive.mp4) | [100 matched pairs](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/Talon-100-Pairs.csv) |
+| Energy and reliability | [Talon, Sweep and hybrid](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Survey-100.mp4) | [300 attempts](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-300-Trials.csv) |
+| Tool selection | [Ten collectors](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Ten-733.mp4) | [Pilot means](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Ten-Means.csv) |
 
 ### Fixed and adaptive Talon
 

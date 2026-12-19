@@ -6,6 +6,8 @@ The earlier soil parcels were 11–17 mm across. Both parcels and chips had ston
 
 ## Watch the cut
 
+[Comparison film](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Fine-Regolith.mp4) · [Clean RTX footage](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Grain-Closeups.mp4) · [Particle counts and masses](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Fines.csv) · [Raw positions and replay files](downloads.md#granular-replay)
+
 Open `out/fines/P10-SR-Fine-Regolith.mp4`. The opening compares the old parcels on the left with the granular bed on the right. Both use the adaptive Talon motion for seed 731. The full-screen replay follows the teeth into the bed, shows spillage between the prongs and looks inside the hopper. The two slow sections repeat measured frames at quarter speed.
 
 The counters show centers inside the scoop envelope and then whole particles inside the bin. They are instantaneous observations. The last card requires a continuous three-second bin check and a history of transport. Fine grains are near or below one pixel in some shots. Their sizes are preserved. The video uses no airborne cloud effect or extra grains to fill gaps.

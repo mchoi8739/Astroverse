@@ -1,5 +1,7 @@
 # P10-SR · Interdigitating collectors and a powered sweeper
 
+[Powered tools](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Fingers-733.mp4) · [Unloaded bench](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Bench.mp4) · [All nine tools](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Nine-733.mp4) · [Data and scenes](downloads.md#collector-development)
+
 [Project](README.md) · [Five reference tools](scoops.md) · [Soil and trace model](regolith.md) · [Research log](../../../docs/log/2026-12-18.md)
 
 **Does closing the tool help?** A pivoting claw gave the highest mean traced mass. The auxiliary sweep arm returned the most rock. Only the two side hands actually interleaved throughout the loaded carry. A high closure percentage by itself was a poor predictor of yield.
