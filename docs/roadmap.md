@@ -2,7 +2,7 @@
 
 [Home](../README.md) · [Windows setup](setup.md) · [Research log](log/README.md)
 
-**Current project · [P10 lunar rover](../experiments/surface-exploration/P10-lunar-rover/progress.md).** The flat driving test and open-ground sampling studies are complete. The [four-metre drop](gravity.md) is a separate introductory exercise and does not count toward the twenty projects.
+The [P10 lunar rover](../experiments/surface-exploration/P10-lunar-rover/progress.md) has completed a repeatable simulated return. The [four-metre drop](gravity.md) is a separate introductory exercise and does not count toward the twenty projects.
 
 ## How to use this list
 
@@ -17,7 +17,7 @@ The [catalog](../experiments/README.md) groups the projects by subject. The P nu
 
 Use Isaac Sim, PhysX and OpenUSD to explore how contact, traction and control change under different surface gravities.
 
-- [ ] **[P10 · Lunar rover](../experiments/surface-exploration/P10-lunar-rover/README.md)** — **In progress.** Completed the 10 m baseline, [collector comparison](../experiments/surface-exploration/P10-lunar-rover/survey.md) and [Talon control comparison](../experiments/surface-exploration/P10-lunar-rover/adaptive.md) on 100 packings. Test loaded slopes, verify sealed bins and [return to the lander](../experiments/surface-exploration/P10-lunar-rover/mission.md).
+- [x] **[P10 · Lunar rover](../experiments/surface-exploration/P10-lunar-rover/README.md)** — Completed the 10 m baseline, [collector comparison](../experiments/surface-exploration/P10-lunar-rover/survey.md), [Talon control comparison](../experiments/surface-exploration/P10-lunar-rover/adaptive.md) and [three-site return](../experiments/surface-exploration/P10-lunar-rover/sortie.md). Two runs returned 903.87 g by bin mass. The report records limits on transfer tracking and hardware validation.
 - [ ] **[P16 · Pilot a lunar lander](../experiments/surface-exploration/P16-lunar-lander/README.md)** — Start with vertical descent, throttle control, fuel use and a display of altitude and speed. Add lateral control. Demonstrate a landing within declared speed and tilt limits and a hard landing that fails the same checks.
 - [ ] **[P11 · Mars exploration rover](../experiments/surface-exploration/P11-mars-rover/README.md)** — Equip the rover with a camera and lidar. Set gravity to 3.71 m/s² and drive a route manually before adding autonomous obstacle avoidance. Replay a fixed obstacle course and report collisions and distance from the goal.
 - [ ] **[P12 · Walking on the Moon](../experiments/surface-exploration/P12-lunar-walking/README.md)** — Give a legged robot a short walking task. Replay the same gait under terrestrial and lunar gravity, then tune it for the Moon. Record falls, foot contacts and distance travelled before and after tuning.

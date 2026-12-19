@@ -159,10 +159,10 @@ def ground(stage):
     return points
 
 
-def grains(stage, points, seed=SEED):
+def grains(stage, points, seed=SEED, *, layout=None):
     mat = material(stage, "Granular", .65, .48)
     UsdGeom.Xform.Define(stage, GRAINS)
-    samples = list(scatter(seed))
+    samples = list(scatter(seed) if layout is None else layout)
     xy = np.array([item[:2] for item in samples])
     surface = elevation(points,*xy.T)
     for index,(x,y,layer,radius,size,yaw) in enumerate(samples):

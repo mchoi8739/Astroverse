@@ -2,6 +2,12 @@
 
 [Surface exploration](../README.md) · [Roadmap](../../../docs/roadmap.md) · [Setup](../../../docs/setup.md) · [Research log](../../../docs/log/README.md)
 
+## Three-site return
+
+The [field run](sortie.md) delivered **903.87 g** in three closed wells. Both simulations followed the same level route and finished 5.23 mm from the handoff mark. All three met the bin mass targets. The stricter scoop-to-bin trace fell short of 200 g of soil at A and C. The [reproduction commands](sortie.md#run-from-powershell) generate the film, paired site views, motor estimates and raw traces under `out/sortie/`.
+
+## Earlier releases
+
 **[Simulation library](downloads.md)** · [Individual MP4s](downloads.md#individual-mp4s) · [All release assets](https://github.com/mchoi8739/Astroverse/releases/tag/p10-sr-granular-01) · [Video index](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Video-Index.csv) · [Checksums](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/SHA256SUMS.txt)
 
 | Experiment | MP4 | Measurements |
@@ -13,7 +19,7 @@
 | [Powered tools](fingers.md) | [Nine tools](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Nine-733.mp4) · [Four powered tools](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Fingers-733.mp4) · [Unloaded bench](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Bench.mp4) | [Trials](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Fingers-Trials.csv) |
 | [Reference tools](scoops.md) | [Five tools](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Scoops-733.mp4) | [Trials](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Sampling-Trials.csv) |
 
-## Current experiment · Sand, fine grains and rock
+## Sand, fine grains and rock
 
 The [granular replay](fines.md) replaces centimeter-scale soil parcels with 300,012 sand grains and 33,638 fine grains alongside 103 rocks. A paired GPU calculation tests whether a weak attraction changes fine-grain transport. The [movie](fines.md#watch-the-cut) shows both beds, the gaps between the teeth and the retained grains in the bin.
 
@@ -111,9 +117,9 @@ Use the [four-metre drop](../../../docs/gravity.md) as a reference for gravity a
 
 In Isaac Sim, choose **File → Open** and select `out/P10_Track.usda`. Switch the viewport to **Overview**. The green start line is at X = 0 m and the orange finish line at X = 10 m. Edge ticks mark metres. The pad extends from −2 m to +14 m, leaving 4 m for braking. Only the pad has collision geometry.
 
-## Remaining milestones
+## From the track to the lander
 
-The flat driving prototype covers steps 1–5. The [progress record](progress.md) separates those driving tests from the sampling study. Next, record ground speed and wheel angular speeds on level and sloped courses with the payload aboard. The lander route, closure checks and end-to-end delivery test remain open.
+The flat driving prototype covers steps 1–5. The [progress record](progress.md) links the collector studies, the loaded 10° test and the segmented lander route. Physical validation needs measured motor losses, graded simulant and closure tests.
 
 ---
 

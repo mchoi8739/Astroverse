@@ -180,6 +180,9 @@ def terrain(stage, materials, bind):
     vertices = np.asarray(UsdGeom.Mesh.Get(stage,GROUND).GetPointsAttr().Get())
     grid = vertices.reshape(-1,len(np.unique(vertices[:,0])),3)
     near = np.hypot(x-1.10,y)
+    field_run = "sortieCuts" in stage.GetRootLayer().customLayerData
+    if field_run:
+        near = np.hypot(x-np.clip(x,-4.7,3.1),np.maximum(0,abs(y)-1.4))
     blend = np.clip((.94-near)/.45,0,1)
     blend = blend*blend*(3-2*blend)
     z = (z+grit*.66-.001)*(1-blend) + blend*elevation(grid,x,y)
@@ -211,6 +214,8 @@ def terrain(stage, materials, bind):
         keep = ~((abs(abs(py)-.55)<.108)&(abs(px)<.75))
         if resolved:
             keep &= dcut>.265
+        if field_run:
+            keep &= ~((px>-.8)&(px<3.2)&(abs(py)<.76))
         xyz = np.stack([px, py, pz], axis=1)[keep]
         base, f = stone(rng)
         n = len(xyz)

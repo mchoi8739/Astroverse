@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>P10-SR | Sample return</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:dark;--fg:#f3f7f7;--dim:#adc2ca;--gold:#ffca76;--mint:#8de4ce;--line:#324651}
+body{margin:0;background:#0a151c;color:var(--fg);font:16px/1.55 "Segoe UI",sans-serif}
+main{max-width:1100px;margin:auto;padding:3.4vw 4vw}
+header,.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px}
+header{font:bold 12px Consolas,monospace;letter-spacing:.13em;color:var(--gold);border-bottom:1px solid var(--line);padding-bottom:20px}
+h1,h2,h3{margin:0;font-weight:600;line-height:1.15;letter-spacing:-.03em}
+h1{font-size:clamp(34px,5vw,60px);margin-top:30px}
+h2{font-size:26px}h3{font-size:21px}
+p{color:var(--dim);margin:10px 0 20px;max-width:860px}
+.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(156px,1fr));gap:18px;margin:1.6em 0}
+small{display:block;color:var(--dim);font-size:14px}
+b{font-size:28px;font-weight:600;font-variant-numeric:tabular-nums}
+section{border-top:1px solid var(--line);padding:24px 0}
+#sites{display:flex;gap:8px}
+button{border:1px solid var(--line);background:#132631;color:inherit;font:600 16px "Segoe UI",sans-serif;padding:9px 21px;border-radius:4px;cursor:pointer}
+button[aria-pressed=true]{background:var(--mint);color:#0a151c}
+figure{position:relative;margin:16px 0 0;aspect-ratio:16/9;overflow:hidden;background:#14232c}
+img{position:absolute;width:100%;height:100%;object-fit:contain}
+#before{clip-path:inset(0 50% 0 0)}
+#bar{position:absolute;top:0;bottom:0;background:white;left:50%;width:2px}
+.badge{position:absolute;top:14px;background:#07131dda;color:white;padding:5px 14px;font:bold 13px/1.4 Consolas,monospace}
+input{width:100%;accent-color:var(--mint);cursor:ew-resize;margin:12px 0}
+.scroll{overflow-x:auto}table{width:100%;text-align:right;white-space:nowrap;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{padding:11px 10px;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}th{color:var(--dim);font-size:14px;font-weight:500}
+tfoot{color:var(--mint);font-weight:bold}strong{color:var(--gold)}details{border-top:1px solid var(--line);padding-top:18px}
+summary{cursor:pointer;color:var(--mint)}
+</style>
+<main>
+<header><span>ASTROVERSE &nbsp; / &nbsp; P10-SR</span><span>ISAAC SIM &nbsp; · &nbsp; LUNAR GRAVITY</span></header>
+<h1>Return to the lander</h1>
+<p>The rover sampled three sites, then reversed down the same level corridor with the closed bins aboard.</p>
+<div class="metrics" id="summary"></div>
+<section>
+<div class="row"><h2>Inspect a sampling site</h2><div id="sites"></div></div>
+<p id="detail" aria-live="polite"></p>
+<figure>
+<img id="after" alt="Site after the shutter closed">
+<img id="before" alt="Site before the first bite">
+<div id="bar"></div>
+<span class="badge" style="left:14px">BEFORE</span><span class="badge" style="right:14px">AFTER</span>
+</figure>
+<input type="range" min="0" max="100" value="50" id="split" aria-label="Width of the before image">
+<small>Move the slider to compare the same camera at 1.5 seconds and after closure. The vehicle moves forward during each cut. The narrow bed is a controlled strip of loose soil proxies and chips.</small>
+</section>
+<section>
+<h2>Sealed inventory</h2>
+<p>Each well holds 0.5 L. The targets are 200 g of soil and 50 g of rock per site, with a maximum of one third of a kilogram in each well.</p>
+<div class="scroll"><table>
+<thead><tr><th>Site</th><th>Soil (g)</th><th>Rock (g)</th><th>Sealed (g)</th><th>Strict soil (g)</th><th>Strict rock (g)</th></tr></thead>
+<tbody id="bins"></tbody><tfoot id="totals"></tfoot></table></div>
+<p><strong id="margin"></strong> A margin smaller than a soil parcel is sensitive to changes in the last bite.</p>
+<p>The strict check follows particle centres through the scoop. It can miss bodies along the lip. A separate check looks for overlap with the scoop volume during lift and passage above the hopper during the same pass.</p>
+</section>
+<section><h2>Time and power</h2>
+<div class="metrics" id="energy"></div>
+<small>The 208.32 Wh usable pack budget includes no solar credit. Power comes from planning allowances. The time includes seven minutes for inspection and handling.</small></section>
+<details><summary>How to interpret the run</summary>
+<p>Three independent digging scenes feed four rigid-plane driving legs. Sample bodies remain dynamic in transit, with pose transfers into fixed wells between stages. Indexing, alignment and handling are idealized. A separate loaded test used a 10° incline and 1 kg of ballast. Handoff assumes a known reference position and a stationary exclusion zone around the lander.</p>
+<p>The separate CUDA grain study resolves finer material. Here each soil body is a centimetre-scale proxy. Neither model has been calibrated against a physical test bed.</p>
+</details></main>
+<script id="records" type="application/json">FLIGHT_RECORDS</script>
+<script>
+const get=id=>document.getElementById(id)
+const {report,images}=JSON.parse(get('records').textContent)
+function metrics(id,values){
+ get(id).innerHTML=values.map(([name,value])=>`<div><small>${name}</small><b>${value}</b></div>`).join('')
+}
+const fmt=(v,unit,n=2)=>v.toFixed(n)+' '+unit
+metrics('summary',[['Returned',fmt(report.retained_g,'g')],['Travel',fmt(report.driven_m,'m')],
+ ['Handoff error',fmt(report.handoff_m*1000,'mm')],['Mission time',fmt(report.duration_s/60,'min',1)]])
+metrics('energy',[['Sampling',fmt(report.sampling_s/60,'min',1)],['Travel',fmt(report.travel_s/60,'min',1)],
+ ['Planned energy',fmt(report.planned_Wh,'Wh')],['After 20% reserve',fmt(report.after_reserve_Wh,'Wh')]])
+function select(s){
+ for(const b of get('sites').children)b.setAttribute('aria-pressed',String(b.textContent===s.site))
+ for(const key of ['before','after'])get(key).src=images[s.site+'-'+key]
+ get('detail').textContent=`Site ${s.site}    ·    Seed ${s.seed}    ·    ${s.passes} passes    ·    ${s.stops} load stops    ·    ${s.body_count} bodies returned`
+}
+const columns=['soil_g','rock_g','loaded_g','traced_soil_g','traced_rock_g']
+function row(name,group){
+ return '<tr><td>'+name+'</td>'+columns.map(k=>'<td>'+group.reduce((a,b)=>a+b[k],0).toFixed(3)+'</td>').join('')+'</tr>'
+}
+for(const s of report.sites){
+ const b=document.createElement('button')
+ b.textContent=s.site
+ b.onclick=()=>select(s)
+ get('sites').append(b)
+ get('bins').insertAdjacentHTML('beforeend',row(s.site,[s]))
+}
+get('totals').innerHTML=row('Total',report.sites)
+const full=report.sites.reduce((a,b)=>a.loaded_g>b.loaded_g?a:b)
+get('margin').textContent='Site '+full.site+' has '+fmt(1000/3-full.loaded_g,'g',3)+' of headroom.'
+get('split').oninput=e=>{
+ get('bar').style.left=e.target.value+'%'
+ get('before').style.clipPath='inset(0 '+(100-e.target.value)+'% 0 0)'
+}
+select(report.sites[0])
+</script>
+</html>

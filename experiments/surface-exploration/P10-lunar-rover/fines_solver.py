@@ -46,6 +46,7 @@ def solve(control=False):
         mass = wp.array(m[idx],dtype=float)
         touched = wp.array(hits,dtype=int)
         acc = wp.zeros(count,dtype=wp.vec3)
+        disabled = wp.empty(0,dtype=float)
         tick = wp.array([begin],dtype=int)
         small = wp.HashGrid(128,128,16) if count>100000 else wp.HashGrid(48,48,16)
         big = wp.HashGrid(20,20,8)
@@ -58,7 +59,8 @@ def solve(control=False):
                 small.build(p,.0021)
                 big.build(stones,.021)
                 wp.launch(fk.grains,count,[small.id,big.id,n,p,w,radius,mass,acc,0. if control else 8.])
-                wp.launch(fk.boundaries,count,[p,w,radius,acc,*static,touched,tick,step,STEPS])
+                wp.launch(fk.boundaries,count,[p,w,radius,acc,*static,touched,tick,step,STEPS,
+                                              mass,disabled])
             wp.launch(fk.advance,1,[tick])
         folder = output/tag
         folder.mkdir(exist_ok=True)

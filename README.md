@@ -2,6 +2,10 @@
 
 A personal lab for space physics and robotics with NVIDIA Warp, OpenUSD and Isaac Sim.
 
+## P10-SR · Return to the lander
+
+The rover brought **903.87 g** back from three sites in **33 min 49 s** of simulated operations, including handling allowances. It stopped **5.23 mm** from the handoff point. Two runs matched. The [mission report](experiments/surface-exploration/P10-lunar-rover/sortie.md) distinguishes total bin inventory from material tracked through every transfer stage. It includes commands for the film, six site photographs and the data archive.
+
 ## P10-SR · Loose sand, fines and rock
 
 [Download the comparison film · 44 s](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Fine-Regolith.mp4) · [RTX close-ups](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Grain-Closeups.mp4) · [Particle model and results](experiments/surface-exploration/P10-lunar-rover/fines.md) · [Rover progress](experiments/surface-exploration/P10-lunar-rover/progress.md)

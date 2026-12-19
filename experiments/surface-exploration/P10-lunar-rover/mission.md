@@ -15,7 +15,7 @@
 | Delivery | Stop within 1 m of a marked handoff point, with all bins present and no lander contact. |
 | Time and power | Finish within 120 min in one daylight sortie. Plan for 30 min travel, 45 min sampling and 45 min of inspection, handling and contingency. Budget 20% extra energy. No solar credit. |
 
-The [P10-SR arm demonstrator](sample-return.md) retains the wheel radius, track width and wheelbase of the original 44 kg model. It has passed flat-pad motion and contact checks. No full sample-return mission has been run.
+The [P10-SR arm demonstrator](sample-return.md) retains the wheel radius, track width and wheelbase of the original 44 kg model. The [segmented return test](sortie.md) met the simulated delivery criteria using the mass inside each sealed bin. Sites A and C fell short under an additional full-path trace check. The procedures below describe the design concept. The test used mixed bites, rolling feed and independent scenes joined by the sample inventory.
 
 ## Vehicle layout and sample flow
 

@@ -2,7 +2,7 @@
 
 [Project](README.md) · [Project roadmap](../../../docs/roadmap.md) · [Mission criteria](mission.md) · [Research log](../../../docs/log/README.md)
 
-**In progress · Sample return to a lander.** The current experiment ends with material in the rover's first bin. A full mission also requires a route, separate sealed samples and verified delivery.
+**Simulated return completed.** The [mission report](sortie.md) records 903.87 g delivered in three closed wells. All three met the physical bin thresholds. Under stricter path tracking, soil yields at A and C were 190.59 and 187.71 g. Physical validation remains open.
 
 ## Evidence so far
 
@@ -24,11 +24,14 @@ The [simulation library](downloads.md) links each study to its recordings, table
 
 Use Talon as the selected collector. In [200 paired attempts](adaptive.md#results), feedback cut load stops from 22 to 12. Soil-only returns rose from 2 to 11, leaving 77 mixed samples versus 76 on fixed commands. Estimated yield was 0.797 versus 0.821 g/J. Keep fixed Talon as the efficiency reference and use adaptive control to study interruptions. The [57.9 s comparison](adaptive.md#comparison-movie) includes successful transfers and a new stop. The [earlier survey](survey.md#results) documents the hardware selection.
 
-## Open verification
+## Verification status
 
-- [ ] Measure cohesion and friction on graded simulant. Test finer distributions and feed the material reaction back to the arm before comparing controls again.
-- [ ] Separate boom relief from claw delay and test on fresh packings. Investigate the nine lost rock returns. Measure recovery cost after a stop.
+- [x] [Refine the grain distribution and couple tool reaction to a compliant shoulder](sortie.md#control-and-grain-experiments). This is a local perturbation test.
+- [x] [Separate boom relief and claw delay](sortie.md#control-and-grain-experiments) on 12 fresh packings, diagnose the nine lost mixed returns and estimate withdrawal energy.
+- [x] [Repeat cuts in disturbed material](sortie.md#what-returned) and verify three closed 0.5 L bins by retained mass, identity and isolation.
+- [x] [Restart with 1 kg at 10° and descend under control](sortie.md#mobility-under-full-load). Compare slip, speed and braking on the flat pad.
+- [x] [Return to the handoff](sortie.md) and check payload, timing and the battery allocation twice.
+- [x] [Investigate the 12 IDs missed by the centre check](sortie.md#what-happened-at-the-lip). The independent volume and hopper check accounted for all 206 returned bodies.
+- [ ] Establish margin to the bin limit on independent beds and test active tray indexing.
+- [ ] Measure cohesion, friction and contamination on graded simulant. Test the latch, closing force and vibration on a physical fixture.
 - [ ] Measure motor current and gearbox losses on hardware. Check high-load transients and calibrate the particle model against a regolith simulant.
-- [ ] Test repeated cuts into a disturbed surface. Retain 200 g of soil and 50 g of chips per site. Confirm three labelled bins close and remain isolated.
-- [ ] Demonstrate a loaded 10° restart and controlled descent. Compare slip, travel time and braking with the flat run.
-- [ ] Visit all three sites and return within 1 m of the lander. Verify payload, time and remaining battery against the [acceptance test](mission.md#proposed-acceptance-test).

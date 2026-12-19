@@ -73,6 +73,7 @@ class Capture:
     def inspect(self,touched):
         from regolith import BIN_X, FLOOR, RIM, HALF
         from scoop_tools import captures
+        floor = getattr(self,"floor",FLOOR)
         cup = self.cup.matrix.GetInverse()
         base = self.base.matrix.GetInverse()
         captured, inside = set(),set()
@@ -94,7 +95,7 @@ class Capture:
                 rel = Gf.Matrix4d(1.).SetRotate(Gf.Quatd(w,u,v,r))*base
                 rx,ry,rz = self.half[k] @ abs(np.asarray(rel)[:3,:3])
             if (abs(x-BIN_X)+rx<=HALF+.0005 and abs(y)+ry<=HALF+.0005
-                    and FLOOR-.0005<=z+.42-rz and z+.42+rz<=RIM):
+                    and floor-.0005<=z+.42-rz and z+.42+rz<=RIM):
                 inside.add(k)
         return captured,inside
 
@@ -168,7 +169,10 @@ if __name__=="__main__":
     try:
         from pxr import Gf
         import numpy as np
-        if jobs[:1]==["--talon"]:
+        if jobs[:1]==["--mission"]:
+            from sortie import worker
+            worker(app,Capture,jobs[1:])
+        elif jobs[:1]==["--talon"]:
             from talon_study import simulate
             simulate(app,Capture,jobs[1:])
         elif jobs==["--clips"]:

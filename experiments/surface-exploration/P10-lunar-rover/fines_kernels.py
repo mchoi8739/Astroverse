@@ -107,7 +107,8 @@ def boundaries(pos:wp.array(dtype=wp.vec3),vel:wp.array(dtype=wp.vec3),
                ground:wp.array2d(dtype=float),frames:wp.array2d(dtype=wp.transform),
                shapes:wp.array(dtype=wp.transform),half:wp.array(dtype=wp.vec3),
                slopes:wp.array(dtype=float),offsets:wp.array(dtype=int),
-               touched:wp.array(dtype=int),tick:wp.array(dtype=int),sub:int,steps:int):
+               touched:wp.array(dtype=int),tick:wp.array(dtype=int),sub:int,steps:int,
+               mass:wp.array(dtype=float),reaction:wp.array(dtype=float)):
     i = wp.tid()
     p = pos[i]
     v = vel[i]
@@ -143,9 +144,19 @@ def boundaries(pos:wp.array(dtype=wp.vec3),vel:wp.array(dtype=wp.vec3),
             if g[3]<r:
                 normal = wp.quat_rotate(rot,wp.transform_vector(tr,wp.vec3(g[0],g[1],g[2])))
                 speed = (wp.transform_point(stop,local)-wp.transform_point(start,local))*120.
-                a += response(normal,r-g[3],v-speed,.33)
+                contact = response(normal,r-g[3],v-speed,.33)
+                a += contact
                 if body<2:
                     touched[i] = 1
+                    if reaction.shape[0]>0:
+                        # Equal and opposite reaction at the tool, averaged per motion tick.
+                        force = -contact*(mass[i]/float(steps))
+                        shoulder = wp.transform_get_translation(frames[t,3])
+                        lever = p-normal*r-shoulder
+                        wp.atomic_add(reaction,0,force[0])
+                        wp.atomic_add(reaction,1,force[2])
+                        wp.atomic_add(reaction,2,lever[0]*force[2]-lever[2]*force[0])
+                        wp.atomic_add(reaction,3,wp.abs(force[2]))
     dt = 1./(120.*float(steps))
     v += a*dt
     pos[i] = p+v*dt

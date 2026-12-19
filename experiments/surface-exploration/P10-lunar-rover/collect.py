@@ -39,6 +39,7 @@ def run(app, stage, gui, trial=None, held_open=False, disable=None, survey=None)
     tool = trial.name if trial else "original"
     controller = getattr(survey,"controller",None)
     observe = getattr(survey,"observe",None)
+    station = getattr(survey,"program",None)
     output = trial or OUT
     relief = bool(trial and stage.GetRootLayer().customLayerData.get("shallowCut", False))
     if controller and (tool!="talon" or relief or held_open or disable):
@@ -129,7 +130,13 @@ def run(app, stage, gui, trial=None, held_open=False, disable=None, survey=None)
     names = {PhysicsSchemaTools.sdfPathToInt(GRAINS+"/"+key): key for key in parts}
     simulation.start_simulation()
     try:
-        for label, duration, goal_a, goal_p, speed in STEPS:
+        for label, duration, goal_a, goal_p, speed in (station() if station else STEPS):
+            if station and label=="DEPLOY":
+                guard = WristGuard(stage)
+                retained = set(parts)
+                lifted.clear()
+                carried.clear()
+                delivered.clear()
             if relief and label in ("ALIGN", "CUT"):
                 goal_a = -64.8
             if relief and label == "BRAKE":
@@ -138,6 +145,8 @@ def run(app, stage, gui, trial=None, held_open=False, disable=None, survey=None)
             set_motors(stage, (speed, speed))
             for i in range(count):
                 t = (i+1)/count
+                if station:
+                    survey.actuate(label,t)
                 a = prev_a+(goal_a-prev_a)*t
                 pitch = prev_p+(goal_p-prev_p)*t
                 if controller:
@@ -188,7 +197,11 @@ def run(app, stage, gui, trial=None, held_open=False, disable=None, survey=None)
                 peak = max(peak,force)
                 if observe:
                     observe(label,tick,force)
-                if force > CUTOFF:
+                if station and force>CUTOFF and label in ("CUT","BRAKE","CURL"):
+                    set_motors(stage,(0.,0.))
+                    survey.interrupt(label,force,tick)
+                    break
+                if force > CUTOFF and not (station and label=="WITHDRAW"):
                     if survey:
                         survey.finish("overload",peak,label)
                         return
@@ -213,7 +226,12 @@ def run(app, stage, gui, trial=None, held_open=False, disable=None, survey=None)
                     view.draw(label,tick/HZ,rig.pose(),masses(captured),masses(inside & delivered),force)
                 elif not gui and not survey and tick%6==0:
                     take.sample()
+            if station and survey.tripped and label!="WITHDRAW":
+                prev_a,prev_p = a,pitch
+                continue
             prev_a,prev_p = goal_a,goal_p
+            if station and label=="VERIFY":
+                survey.checkpoint(guard.report(),delivered,retained,tick)
             pos, actual, curl, tip = rig.pose()
             # Rig.pose unwraps negative angles for the original SR shoulder display.
             curl = curl-360 if curl>100 else curl

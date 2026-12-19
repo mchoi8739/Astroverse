@@ -53,6 +53,10 @@ From left to right, the blue, orange and white spheres represent Earth, Mars and
 
 The drop launcher overwrites both drop scenes. The Rover command regenerates only `out\P10_Rover.usda`. Save manual edits under another name. To inspect existing files, use **File → Open** in Isaac Sim, select `out\Comparison.usda` or `out\Moon.usda` and switch the viewport camera to `/World/Overview`.
 
+### Run the P10-SR mission
+
+The [sample-return guide](../experiments/surface-exploration/P10-lunar-rover/sortie.md#run-from-powershell) lists the commands in order. `.\launch.cmd Mission sites` launches three headless CPU PhysX workers. Use `--workers 1` to run them sequentially. The `hill`, `transit` and `report` actions check mobility and delivery. The `render` action needs RTX and FFmpeg. The separate `feedback` experiment requires a CUDA-capable GPU and the earlier Talon motion trace. Generated results go to `out/sortie/`.
+
 ## 1. Inspect the machine and tools
 
 ```powershell
