@@ -4,9 +4,9 @@
 
 ## Three-site return
 
-[![P10-SR beside the lander after returning with three closed sample bins](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Homecoming.jpg)](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Homecoming.mp4)
+https://github.com/user-attachments/assets/24b5e462-a94f-4c44-8afc-9ac9f4851945
 
-**[Download the film · 1080p · 26.25 s](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Homecoming.mp4)** · [Interactive field log](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Flight-Log.html) · [Experiment data · 205 MB](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Flight-Data.zip) · [All return files](https://github.com/mchoi8739/Astroverse/releases/tag/p10-sr-return-01)
+**[Download the 1080p original](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Homecoming.mp4)** · [Interactive field log](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Flight-Log.html) · [Experiment data · 205 MB](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Flight-Data.zip) · [All return files](https://github.com/mchoi8739/Astroverse/releases/tag/p10-sr-return-01)
 
 The [field run](sortie.md) delivered **903.87 g** in three closed wells. Both simulations followed the same level route and finished 5.23 mm from the handoff mark. All three met the bin mass targets. The stricter scoop-to-bin trace fell short of 200 g of soil at A and C. The [reproduction commands](sortie.md#run-from-powershell) generate the film, paired site views, motor estimates and raw traces under `out/sortie/`.
 
