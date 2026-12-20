@@ -2,6 +2,10 @@
 
 [Project](README.md) · [Mission criteria](mission.md) · [Progress](progress.md) · [Run log](../../../docs/log/2026-12-19.md)
 
+**[Return film](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Homecoming.mp4)** · [Offline field log](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Flight-Log.html) · [Mission archive](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Flight-Data.zip) · [Scenes, pilot trials and checksums](downloads.md#return-to-the-lander)
+
+[Site inventory](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Flight-Manifest.csv) · [206 particle paths](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Flight-Particles.csv) · [Route](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Route.csv) · [Mission results](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Flight-Results.json)
+
 **The simulated rover returned 903.870 g in three closed wells.** Two runs with the same seeds produced identical station records, raw measurement arrays, transit traces and hill traces. The rover stopped 5.23 mm from the handoff mark. This is a segmented, level-route demonstration under 1.62 m/s². The separate 10° test used the full 1 kg payload allowance.
 
 The acceptance measure is the mass of all bodies inside each sealed bin, with their original site IDs. A stricter transfer measure requires a sampled sequence of tool contact, lift, carry, arrival over the bin and sustained retention. The two measures answer different questions. **Only B passed the 200 g soil threshold using the strict transfer measure.** Do not use the total payload to infer the efficiency of the scoop.

@@ -4,11 +4,27 @@
 
 ## Three-site return
 
+[![P10-SR beside the lander after returning with three closed sample bins](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Homecoming.jpg)](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Homecoming.mp4)
+
+**[Download the film · 1080p · 26.25 s](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Homecoming.mp4)** · [Interactive field log](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Flight-Log.html) · [Experiment data · 205 MB](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Flight-Data.zip) · [All return files](https://github.com/mchoi8739/Astroverse/releases/tag/p10-sr-return-01)
+
 The [field run](sortie.md) delivered **903.87 g** in three closed wells. Both simulations followed the same level route and finished 5.23 mm from the handoff mark. All three met the bin mass targets. The stricter scoop-to-bin trace fell short of 200 g of soil at A and C. The [reproduction commands](sortie.md#run-from-powershell) generate the film, paired site views, motor estimates and raw traces under `out/sortie/`.
+
+[Site inventory](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Flight-Manifest.csv) · [206 particle paths](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Flight-Particles.csv) · [Route](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Route.csv) · [Mission results](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Flight-Results.json)
+
+| Site | Soil (g) | Chips (g) | Sealed (g) | Compare the camera views |
+| --- | ---: | ---: | ---: | --- |
+| A · 6 m | 205.143 | 80.135 | 285.278 | [Before](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-A-before.png) · [After](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-A-after.png) |
+| B · 14 m | 217.638 | 67.661 | 285.298 | [Before](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-B-before.png) · [After](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-B-after.png) |
+| C · 22 m | 201.828 | 131.466 | 333.294 | [Before](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-C-before.png) · [After](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-C-after.png) |
+
+Open the downloaded field log in a browser to compare the six images offline. The [independent geometry check](sortie.md#what-happened-at-the-lip) found the 12 missed bodies along the scoop lip during lift and above the hopper during the same pass. The field run used centimetre-scale soil proxies and separate PhysX scenes.
+
+[Uncaptioned recording](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Return-Clean.mp4) · [OpenUSD stages and textures](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Return-Scenes.zip) · [Control comparisons](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Controls.csv) · [All data and checksums](downloads.md#return-to-the-lander)
 
 ## Earlier releases
 
-**[Simulation library](downloads.md)** · [Individual MP4s](downloads.md#individual-mp4s) · [All release assets](https://github.com/mchoi8739/Astroverse/releases/tag/p10-sr-granular-01) · [Video index](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Video-Index.csv) · [Checksums](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/SHA256SUMS.txt)
+**[Simulation library](downloads.md)** · [Individual MP4s](downloads.md#individual-mp4s) · [48-video index](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Video-Index.csv) · [Earlier release assets](https://github.com/mchoi8739/Astroverse/releases/tag/p10-sr-granular-01) · [Earlier checksums](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/SHA256SUMS.txt)
 
 | Experiment | MP4 | Measurements |
 | --- | --- | --- |

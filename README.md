@@ -4,20 +4,29 @@ A personal lab for space physics and robotics with NVIDIA Warp, OpenUSD and Isaa
 
 ## P10-SR · Return to the lander
 
-The rover brought **903.87 g** back from three sites in **33 min 49 s** of simulated operations, including handling allowances. It stopped **5.23 mm** from the handoff point. Two runs matched. The [mission report](experiments/surface-exploration/P10-lunar-rover/sortie.md) distinguishes total bin inventory from material tracked through every transfer stage. It includes commands for the film, six site photographs and the data archive.
+[![P10-SR beside the lander after returning with three closed sample bins](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Homecoming.jpg)](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Homecoming.mp4)
+
+**[Download the film · 1080p · 26.25 s](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Homecoming.mp4)** · [Interactive field log](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Flight-Log.html) · [Experiment data · 205 MB](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Flight-Data.zip) · [All return files](https://github.com/mchoi8739/Astroverse/releases/tag/p10-sr-return-01)
+
+The rover delivered **903.87 g** from three sites in **33 min 49 s** of simulated operations, including handling allowances. Two runs matched. The rover stopped **5.23 mm** from the handoff mark on a level route built from separate PhysX scenes.
+
+Download the HTML field log and open it locally. Select a site and move the slider to compare the surface before and after sampling. The [mission report](experiments/surface-exploration/P10-lunar-rover/sortie.md) explains why the original centre-based trace counted 855.18 g and how the second check accounted for all 206 returned bodies.
+
+[Site inventory](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Flight-Manifest.csv) · [206 particle paths](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Flight-Particles.csv) · [Route](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Route.csv) · [Mission results](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Flight-Results.json)
 
 ## P10-SR · Loose sand, fines and rock
 
 [Download the comparison film · 44 s](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Fine-Regolith.mp4) · [RTX close-ups](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Grain-Closeups.mp4) · [Particle model and results](experiments/surface-exploration/P10-lunar-rover/fines.md) · [Rover progress](experiments/surface-exploration/P10-lunar-rover/progress.md)
 
-The new GPU replay resolves 333,753 particles against the recorded Talon motion. A single illustrative transfer retained 517 sand grains, 13 fine grains and one rock. The previous controller study remains separate.
+The GPU replay resolves 333,753 particles against the recorded Talon motion. A single illustrative transfer retained 517 sand grains, 13 fine grains and one rock. This finer bed was tested separately from the three-site return.
 
-### Videos and experiment data
+## Videos and experiment data
 
-All 45 recordings have individual MP4 downloads. Browse the [simulation library](experiments/surface-exploration/P10-lunar-rover/downloads.md) or jump to [tool close-ups and individual clips](experiments/surface-exploration/P10-lunar-rover/downloads.md#individual-mp4s). The [release](https://github.com/mchoi8739/Astroverse/releases/tag/p10-sr-granular-01) also includes OpenUSD scenes, measurements and raw trajectories.
+Browse the [simulation library](experiments/surface-exploration/P10-lunar-rover/downloads.md) or download the [index of 48 individual MP4s](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Video-Index.csv). The [return mission](https://github.com/mchoi8739/Astroverse/releases/tag/p10-sr-return-01) and [earlier collector studies](https://github.com/mchoi8739/Astroverse/releases/tag/p10-sr-granular-01) have separate data bundles.
 
 | Experiment | Film | Data |
 | --- | --- | --- |
+| Three-site return | [Return film](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Homecoming.mp4) · [Uncaptioned replay](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Return-Clean.mp4) | [Final runs](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Flight-Data.zip) · [OpenUSD scenes](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Return-Scenes.zip) |
 | Loose grains | [Original and new beds](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Fine-Regolith.mp4) | [Counts and masses](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Fines.csv) |
 | Adaptive control | [Fixed and adaptive Talon](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Talon-Adaptive.mp4) | [100 matched pairs](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/Talon-100-Pairs.csv) |
 | Energy and reliability | [Talon, Sweep and hybrid](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Survey-100.mp4) | [300 attempts](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-300-Trials.csv) |

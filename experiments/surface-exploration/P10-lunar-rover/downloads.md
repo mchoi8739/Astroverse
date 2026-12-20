@@ -1,12 +1,32 @@
 # P10-SR simulation library
 
-[Project overview](README.md) · [Experiment log](../../../docs/log/2026-12-18.md) · [GitHub release](https://github.com/mchoi8739/Astroverse/releases/tag/p10-sr-granular-01) · [Source at capture](https://github.com/mchoi8739/Astroverse/tree/89cbd4fa9a992d13b85d3fc8be1f22e5b2556c3b)
+[Project overview](README.md) · [Return mission](https://github.com/mchoi8739/Astroverse/releases/tag/p10-sr-return-01) · [All 48 MP4s in CSV](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Video-Index.csv) · [Research log](../../../docs/log/README.md)
+
+## Return to the lander
+
+[Film · 26.25 s](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Homecoming.mp4) · [Uncaptioned recording · 26.55 s](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Return-Clean.mp4) · [Methods and limits](sortie.md) · [Source at capture](https://github.com/mchoi8739/Astroverse/tree/780b54b0cb07a88ce53d061b45b1eb3b31406679)
+
+The [offline field log](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Flight-Log.html) embeds all six images. After downloading the HTML, open it in a browser to compare the same camera view before and after each dig. The uncaptioned MP4 starts with those six photographs, one frame each, then plays the 525-frame film.
+
+| Material | Download |
+| --- | --- |
+| Final mission and repeat, control observations and GPU traces | [367 files with internal SHA-256 hashes · 205 MB](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Flight-Data.zip) |
+| Mission summary and measurements | [Site inventory](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Flight-Manifest.csv) · [206 particle paths](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Flight-Particles.csv) · [Route](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Route.csv) · [Mission results](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Flight-Results.json) |
+| Contact control and reaction | [84 observations](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Controls.csv) · [Reaction summary](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Feedback.json) · [Prescribed motion](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Prescribed.csv) · [Compliant shoulder](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Compliant.csv) |
+| A · 6 m, B · 14 m and C · 22 m | [A before](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-A-before.png) · [A after](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-A-after.png) · [B before](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-B-before.png) · [B after](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-B-after.png) · [C before](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-C-before.png) · [C after](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-C-after.png) |
+| Replay stages with four local textures per stage | [OpenUSD scenes · 65.4 MB](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Return-Scenes.zip) · [Film still](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Homecoming.jpg) |
+| Superseded terrain, overfilled bins and camera diagnostics, excluded from the final results | [Pilot data · 237.7 MB](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Pilot-Runs.zip) · [Camera test · 12 frames](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Camera-Check.mp4) |
+| This release | [465 file and archive member hashes](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-File-Index.csv) · [Asset checksums](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/SHA256SUMS.txt) |
+
+## Earlier releases
+
+[Earlier experiment log](../../../docs/log/2026-12-18.md) · [Granular release](https://github.com/mchoi8739/Astroverse/releases/tag/p10-sr-granular-01) · [Source at capture](https://github.com/mchoi8739/Astroverse/tree/89cbd4fa9a992d13b85d3fc8be1f22e5b2556c3b)
 
 Start with the [granular replay · 52.4 MB](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Fine-Regolith.mp4) to see material flowing through the teeth. For the full hardware comparison, download the [ten-collector movie · 42.6 MB](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Ten-733.mp4). The tables and recordings are available separately, so a quick review does not require the raw trajectory archives.
 
 | Find a file | Contents |
 | --- | --- |
-| [Recording index · 8.2 kB](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Video-Index.csv) | All 45 unique MP4s across this release and Takes 01–03. Each row points to a standalone MP4 and lists its frame dimensions, duration, release and SHA-256. |
+| [Earlier recording index](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Video-Index.csv) | 45 unique MP4s in the granular release and Takes 01–03. Each row lists the frame dimensions, duration, release and SHA-256. |
 | [File index · 814.3 kB](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-File-Index.csv) | Individual file hashes for the experiment downloads, including the files inside ZIPs. |
 | [Checksums · 4.6 kB](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/SHA256SUMS.txt) | SHA-256 for the release assets including both indexes. The checksum list excludes itself. |
 
@@ -69,7 +89,11 @@ The [early records · 58.4 MB](https://github.com/mchoi8739/Astroverse/releases/
 
 ## Individual MP4s
 
-Each link below downloads one clip directly. The [video index](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Video-Index.csv) lists filenames, durations and hashes for all 45 recordings, including the comparison films above and the original three full-resolution takes.
+The [combined video index](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Video-Index.csv) lists filenames, durations, release tags and hashes for all 48 recordings. Use the release tag and asset name together to distinguish the three early takes.
+
+### Three-site return
+
+[Homecoming](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Homecoming.mp4) · [Uncaptioned recording](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Return-Clean.mp4) · [Camera diagnostic](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Camera-Check.mp4)
 
 ### Tool close-ups
 
@@ -107,7 +131,7 @@ Additional hybrid field clips · [Seed 731 · 26.7 MB](https://github.com/mchoi8
 
 Extract each bundle into a fresh folder. Keep the textures beside the corresponding USD stage. The simulation folders in the archives follow the original relative paths. The historical bundles may use flat layouts. Public USD copies replace the workstation path in the layer description with a relative identifier. The recordings and input files remain separate.
 
-On Windows, place the checksum list beside the downloads. Run the following in PowerShell to verify any files you downloaded.
+Keep the [return checksums](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/SHA256SUMS.txt) and the [granular checksums](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/SHA256SUMS.txt) in separate folders alongside the files from each release. Run this PowerShell check in each folder.
 
 ~~~powershell
 Get-Content -LiteralPath .\SHA256SUMS.txt | ForEach-Object {
