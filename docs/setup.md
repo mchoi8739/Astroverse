@@ -16,6 +16,8 @@ From left to right, the blue, orange and white spheres represent Earth, Mars and
 | Goal | Command |
 | --- | --- |
 | Run live lunar physics | `.\launch.cmd Moon` or `.\launch.cmd`, then press Play |
+| Simulate and render the [P07 galaxy collision](../experiments/particle-dynamics/P07-galaxy-collision/README.md) with CUDA and FFmpeg | `.\launch.cmd Galaxy` |
+| Run the [gas-rich encounter and comparison](../experiments/particle-dynamics/P07-galaxy-collision/starburst.md) with CUDA and FFmpeg including drawtext | `.\launch.cmd Galaxy gas` |
 | Drive the [P10 rover](../experiments/surface-exploration/P10-lunar-rover/README.md) | `.\launch.cmd Rover` |
 | Test rover physics without a window | `.\launch.cmd Rover --check` |
 | Run the [P10-SR arm demonstration](../experiments/surface-exploration/P10-lunar-rover/sample-return.md) | `.\launch.cmd SR` |
@@ -56,6 +58,18 @@ The drop launcher overwrites both drop scenes. The Rover command regenerates onl
 ### Run the P10-SR mission
 
 The [sample-return guide](../experiments/surface-exploration/P10-lunar-rover/sortie.md#run-from-powershell) lists the commands in order. `.\launch.cmd Mission sites` launches three headless CPU PhysX workers. Use `--workers 1` to run them sequentially. The `hill`, `transit` and `report` actions check mobility and delivery. The `render` action needs RTX and FFmpeg. The separate `feedback` experiment requires a CUDA-capable GPU and the earlier Talon motion trace. Generated results go to `out/sortie/`.
+
+### Run one experiment at a time
+
+For a shared NVIDIA GPU, prefix each foreground simulation, render or GPU test with [the serial runner](../tools/serial_run.py). This example checks the launch path without starting a simulation.
+
+```powershell
+.\.venv\Scripts\python.exe -B tools/serial_run.py .\.venv\Scripts\python.exe --version
+```
+
+Replace the second Python command with the program and arguments for one experiment. The runner holds an operating-system lock on `out/simulation.lock` while the child runs. It also checks for compute processes reported by `nvidia-smi` twice, one second apart. Exit code 75 indicates a busy slot or GPU during these checks. Wait for the other job to finish and retry. Leave the lock file in place. The operating system releases the lock when the runner exits.
+
+The lock covers only cooperating commands in the same checkout. Finish any independent run first. A program started elsewhere after the checks can still use the GPU. Keep the child in the foreground so that the lock covers its entire run.
 
 ## 1. Inspect the machine and tools
 

@@ -2,6 +2,7 @@
 setlocal
 cd /d "%~dp0"
 if /i "%~1"=="Mission" goto mission
+if /i "%~1"=="Galaxy" goto galaxy
 if /i "%~1"=="Fines" goto fines
 if /i "%~1"=="Talon" goto talon
 if /i "%~1"=="Survey" goto survey
@@ -72,4 +73,13 @@ exit /b %errorlevel%
 
 :mission
 ".venv\Scripts\python.exe" -B "experiments\surface-exploration\P10-lunar-rover\sortie.py" %2 %3 %4 %5 %6 %7 %8 %9
+exit /b %errorlevel%
+
+:galaxy
+if /i "%~2"=="gas" goto galaxy_gas
+".venv\Scripts\python.exe" -B "experiments\particle-dynamics\P07-galaxy-collision\galaxy.py" %2 %3 %4 %5 %6 %7 %8 %9
+exit /b %errorlevel%
+
+:galaxy_gas
+".venv\Scripts\python.exe" -B "experiments\particle-dynamics\P07-galaxy-collision\starburst.py" %3 %4 %5 %6 %7 %8 %9
 exit /b %errorlevel%

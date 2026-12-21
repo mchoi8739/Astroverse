@@ -30,7 +30,13 @@ Use one file per local calendar day at `docs/log/YYYY-MM-DD.md`. Add a heading p
 - Failures, recovery, unknowns and the next verification step
 ```
 
-For an explanation, briefly record the question, conclusion, supporting evidence and what was left untested. Keep reusable procedures in the [setup guide](docs/setup.md) and the physics and validation method in the [experiment guide](docs/gravity.md). Give new experiments their own guide and link it from the README. Update stale commands and links when behavior changes.
+For an explanation, briefly record the question, conclusion, supporting evidence and what was left untested. Keep reusable procedures in the [setup guide](docs/setup.md) and the physics and validation method in the [experiment guide](docs/gravity.md). Give new experiments their own guide and link it from the project's README. Update stale commands and links when behavior changes.
+
+### Simulation results
+
+- Put each simulation's media, key measurements, limitations, data links and reproduction steps in its own project README under `experiments/`. Make playback easy to find near the top of the page.
+- For a published video, embed the playable GitHub attachment when available and link to the original recording. For local outputs, give the paths and explain how to generate and open them. Keep generated files out of Git.
+- Use the root README as a short catalog linking to project READMEs. Keep players, release downloads and detailed results on the project pages. Check the catalog links and preserve access to earlier recordings when moving content.
 
 Record only public technical facts. Keep secrets, personal paths, internal company material, raw conversations, full logs, private instructions and private reasoning out of commits. Generalize paths with `$HOME` or `$env:ISAACSIM_PATH`.
 

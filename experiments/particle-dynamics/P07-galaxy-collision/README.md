@@ -2,23 +2,77 @@
 
 [Particle dynamics](../README.md) · [Roadmap](../../../docs/roadmap.md) · [Setup](../../../docs/setup.md) · [Research log](../../../docs/log/README.md)
 
-**Which encounter geometry produces the longest tidal tails?**
+**How does disk orientation change the spread of stars after first passage?** In the aligned encounter, two tidal arms wrap around the cores. At 200 Myr after first passage the outer radius of disk B had grown by 37.51 kpc. Tilting B by 70° reduced that growth to 29.70 kpc.
 
-## First build
+## Watch the encounter
 
-Check each disk in isolation before placing both galaxies on an encounter trajectory.
+Open the local MP4s below after running the corresponding experiment from the repository root. The wide views cover 1.2 billion years. The four-panel comparison zooms in on a shorter period.
 
-## Verification plan
+| Film | Local file | What to watch |
+| --- | --- | --- |
+| Collisionless baseline | `out/galaxy/P07-Galaxy-Collision.mp4` | First passage at **00:10.8**, tidal arms at **00:14–00:18** and the compact remnant near **00:30**. |
+| Gas and star formation | `out/galaxy/starburst/P07-Starburst.mp4` | At **00:10.7** a dust lane crosses the bulges. Follow the arms as the cores move apart. |
+| Four-panel comparison | `out/galaxy/starburst/P07-Layers.mp4` | At **00:02.4** compare the views with and without dust. At **00:14.7** check how much of the central burst the dust hides. |
 
-Define the tail-length estimator before the run. Compare two inclinations at matched times after first passage.
+Use `.\launch.cmd Galaxy` for the [baseline](#reproduce-the-film) and `.\launch.cmd Galaxy gas` for the [two gas films and their data](starburst.md#run-and-verify). The [gas study](starburst.md) measured 4.46 times as much new stellar mass in the encounter as in both isolated controls combined for this realization. The measurements below describe the collisionless model.
 
-## Completion criteria
+## Reproduce the film
 
-Run isolated disk controls before a two-galaxy encounter. Vary mass ratio, encounter speed, impact parameter, inclination and halo model one at a time. Measure tidal-tail extent and core separation before drawing conclusions about a merger.
+Use the [project Python environment](../../../docs/setup.md) and a CUDA GPU. Supply FFmpeg with libx264 on PATH, via `FFMPEG_EXE`, or in the existing `out/video-tools/imageio_ffmpeg/binaries` folder. Allow about 6 GB of free space for a first run. From PowerShell in the repository root, run
 
-## Run record
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s experiments/particle-dynamics/P07-galaxy-collision -v
+.\launch.cmd Galaxy
+```
 
-Planned. No project launcher or measured results yet. Add the command, inputs, pass criteria and a dated evidence link after the first run.
+The launcher writes to `out/galaxy/`. To rerun individual stages, use these commands in order. Regenerate downstream stages after changing any inputs.
+
+| Command | Output |
+| --- | --- |
+| `.\launch.cmd Galaxy --stage study` | 15 time-series CSVs plus live positions every 0.5 Myr in `aligned.npy` |
+| `.\launch.cmd Galaxy --stage stars` | `stars.npy` with 262,144 massless tracers sampled every Myr |
+| `.\launch.cmd Galaxy --stage movie` | `P07-Galaxy-Collision.mp4` and eight stills |
+
+Each frame spans 1 Myr at 30 fps. The changing orthographic view pulls back as debris spreads. Read distances from the CSVs because the scale and viewing angle change.
+
+## Model and sources
+
+[Toomre & Toomre (1972)](https://www.giss.nasa.gov/pubs/abs/to03000u.html) showed how tides generate bridges and tails. Here all massive particles respond to one another, including those in the two dark halos. The orientation and halo contrasts follow questions explored by [Dubinski, Mihos & Hernquist](https://arxiv.org/abs/astro-ph/9509010). The parameters below define a synthetic pair. We have not fitted a particular observed system.
+
+| Component per galaxy | Mass (solar masses) | Particles | Distribution |
+| --- | ---: | ---: | --- |
+| Stellar disk | 4 × 10¹⁰ | 5,120 | Exponential scale 3.6 kpc, edge 18 kpc, sech² vertical scale 0.42 kpc |
+| Bulge | 1 × 10¹⁰ | 1,024 | Hernquist scale 0.9 kpc, edge 9 kpc |
+| Dark halo | 2 × 10¹¹ | 10,240 | Hernquist scale 12 kpc, edge 75 kpc |
+
+We draw the truncated spherical components from the [Hernquist (1990) profile](https://articles.adsabs.harvard.edu/pdf/1990ApJ...356..359H) with cumulative mass proportional to r²/(r+a)². We use a spherical Jeans approximation with Gaussian velocities and zero pressure at each cutoff. Disk rotation uses the midplane force of softened rings and approximate pressure support. The disk structure follows [Hernquist (1993)](https://articles.adsabs.harvard.edu/pdf/1993ApJS...86..389H). Approximate initial velocities allow some relaxation. The isolation tests quantify its effect on the radii.
+
+The initial galaxy centres of mass are 84 kpc apart along x, with zero net momentum. In the baseline, both disks rotate in the orbital plane in the same sense as the orbit. The incoming speed is 0.83 times the point-mass escape speed. We set the tangential speed to √(2 G M p)/84 in kpc/Myr with total mass M and p = 8 kpc. This sets the orbital angular momentum. The actual closest approach depends on the evolving mass distribution. Random seeds are 712 and 713 for the galaxies and 812 and 813 for light tracers.
+
+The Warp kernel sums the acceleration G m **d** / (|**d**|² + ε²)³ᐟ² for each source at displacement **d**, with ε = 0.36 kpc. We convert [nominal solar GM and kpc](https://docs.astropy.org/en/stable/constants/) using Julian years. A single-precision kick-drift-kick integrator advances 2,400 steps of 0.5 Myr. Potential energy excludes each particle's own softened potential. The solver imposes no orbital decay or merger time.
+
+## Measurement and checks
+
+Every 4 Myr, estimate each bulge centre by successively averaging its original particles within 6, 3 and 1.5 kpc, starting from their coordinate medians. Use the first sampled local minimum of centre separation as first passage. At +200 Myr compare the change from the initial 99th percentile of 3D disk particle radii about their original bulge (ΔR99). This proxy includes transferred stars and measures radial spread. It cannot isolate the length of a single curved arm.
+
+| Only input changed | Passage (Myr) | Closest separation at first pass (kpc) | A ΔR99 (kpc) | B ΔR99 (kpc) |
+| --- | ---: | ---: | ---: | ---: |
+| Baseline | 324 | 9.06 | 37.06 | 37.51 |
+| B inclination 70° | 320 | 9.29 | 36.08 | 29.70 |
+| B mass halved, fixed sizes | 368 | 9.28 | 19.57 | 38.10 |
+| Escape speed fraction 1.00 | 284 | 9.58 | 33.48 | 34.42 |
+| Wider approach, p = 15 kpc | 356 | 16.46 | 40.29 | 38.87 |
+| Both halo scales 20 kpc | 324 | 10.10 | 29.88 | 28.74 |
+
+All six isolated controls passed the 20% limit on changes in median and 90th-percentile radii. The largest was 9.25%. The 15 runs passed the 0.5% limits on relative energy and angular momentum errors and the 0.03 kpc centre-of-mass drift limit. Halving the step, doubling the particle count or increasing ε to 0.54 kpc gave B ΔR99 of 37.58, 36.92 and 36.78 kpc respectively. Increasing the count also resamples the galaxies. More independent seeds are needed to estimate uncertainty.
+
+In the aligned run, the measured bulge centres remained within 0.55 kpc of one another over the final 200 Myr. The model resolves a compact remnant. Separations below the softening scale have limited physical meaning.
+
+## What the camera shows
+
+The tracers follow the recorded gravitational field with the same time step. They do not affect the dynamics or the measurements. The renderer combines tracer light and live bulge positions. Colors depend on initial radius, with seeded brightness variation, a synthetic background star field, optical blur and tone mapping. The dark matter contributes only gravity. Gas pressure, shocks, cooling, star formation, feedback and dust absorption are omitted. The film illustrates collisionless stellar dynamics and does not predict observed colors or luminosities.
+
+[Run record](../../../docs/log/2026-12-19.md#p07-galaxy-collision-and-disk-inclination) · [Film verification](../../../docs/log/2026-12-21.md#p07-film-verification)
 
 ---
 

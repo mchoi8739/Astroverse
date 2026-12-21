@@ -2,13 +2,17 @@
 
 [Surface exploration](../README.md) · [Roadmap](../../../docs/roadmap.md) · [Setup](../../../docs/setup.md) · [Research log](../../../docs/log/README.md)
 
+**Watch** · [Return to the lander](#three-site-return) · [Open-ground sampling](#open-ground-sampling) · [All 48 recordings](downloads.md#individual-mp4s)
+
+**Explore** · [Videos and measurements](#earlier-releases) · [Collector trials](#talon-control-study) · [Drive the rover](#drive-the-rover) · [Libraries and tools](#libraries-and-tools)
+
 ## Three-site return
 
 https://github.com/user-attachments/assets/24b5e462-a94f-4c44-8afc-9ac9f4851945
 
 **[Download the 1080p original](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Homecoming.mp4)** · [Interactive field log](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Flight-Log.html) · [Experiment data · 205 MB](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Flight-Data.zip) · [All return files](https://github.com/mchoi8739/Astroverse/releases/tag/p10-sr-return-01)
 
-The [field run](sortie.md) delivered **903.87 g** in three closed wells. Both simulations followed the same level route and finished 5.23 mm from the handoff mark. All three met the bin mass targets. The stricter scoop-to-bin trace fell short of 200 g of soil at A and C. The [reproduction commands](sortie.md#run-from-powershell) generate the film, paired site views, motor estimates and raw traces under `out/sortie/`.
+In the 26.25-second film, the rover visits three sites and returns **903.87 g** in three closed wells. The [mission](sortie.md) took **33 min 49 s** of simulated operations, including time for inspection and handling. Two runs followed the same level route and stopped **5.23 mm** from the handoff mark. The [reproduction commands](sortie.md#run-from-powershell) generate the film, paired site views, motor estimates and raw traces under `out/sortie/`.
 
 [Site inventory](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Flight-Manifest.csv) · [206 particle paths](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Flight-Particles.csv) · [Route](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Route.csv) · [Mission results](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Flight-Results.json)
 
@@ -18,9 +22,17 @@ The [field run](sortie.md) delivered **903.87 g** in three closed wells. Both si
 | B · 14 m | 217.638 | 67.661 | 285.298 | [Before](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-B-before.png) · [After](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-B-after.png) |
 | C · 22 m | 201.828 | 131.466 | 333.294 | [Before](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-C-before.png) · [After](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-C-after.png) |
 
-Open the downloaded field log in a browser to compare the six images offline. The [independent geometry check](sortie.md#what-happened-at-the-lip) found the 12 missed bodies along the scoop lip during lift and above the hopper during the same pass. The field run used centimetre-scale soil proxies and separate PhysX scenes.
+Open the downloaded field log in a browser, select a site and drag the slider to compare the surface before and after each dig. All three sites met the sealed-bin mass targets. The stricter scoop-to-bin trace accounted for 855.18 g and fell short of the 200 g soil target at A and C. The [independent geometry check](sortie.md#what-happened-at-the-lip) located the other 12 bodies along the scoop lip during lift and above the hopper during the same pass. The field run used centimetre-scale soil proxies and separate PhysX scenes.
 
 [Uncaptioned recording](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Return-Clean.mp4) · [OpenUSD stages and textures](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Return-Scenes.zip) · [Control comparisons](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Controls.csv) · [All data and checksums](downloads.md#return-to-the-lander)
+
+## Open-ground sampling
+
+https://github.com/user-attachments/assets/1542d314-903f-4aa0-917c-74a6508dd1a0
+
+**[Download Take 03 in 1080p](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-take-03/P10-SR-Lunar.mp4)** · [Contact measurements](regolith.md) · [Take 02 · Backward pour](https://github.com/mchoi8739/Astroverse/releases/tag/p10-sr-take-02) · [Take 01 · First prototype](https://github.com/mchoi8739/Astroverse/releases/tag/p10-sr-take-01)
+
+Watch the blade enter the open slope at **00:11**. At **00:44** the scoop tips down between the fork arms. The bin retained **27.00 g** in this single pass with the original scoop. Run `.\launch.cmd Lunar` for the RTX replay or `.\launch.cmd Regolith` to see live contact forces and bin mass in Isaac Sim.
 
 ## Earlier releases
 
@@ -37,11 +49,11 @@ Open the downloaded field log in a browser to compare the six images offline. Th
 
 ## Sand, fine grains and rock
 
-The [granular replay](fines.md) replaces centimeter-scale soil parcels with 300,012 sand grains and 33,638 fine grains alongside 103 rocks. A paired GPU calculation tests whether a weak attraction changes fine-grain transport. The [movie](fines.md#watch-the-cut) shows both beds, the gaps between the teeth and the retained grains in the bin.
+The [granular replay](fines.md) follows **333,753 particles** through a recorded Talon cut. In the illustrated transfer the bin retained 517 sand grains, 13 fine grains and one rock. The [44-second comparison](fines.md#watch-the-cut) shows both beds, the gaps between the teeth and the retained grains. This separate GPU study tests whether weak attraction changes fine-grain transport.
 
 ## Talon control study
 
-Talon is the selected collector. We replayed fixed commands and tested load feedback on the same 100 particle packings. See [paired results and controller settings](adaptive.md), [comparison video](adaptive.md#comparison-movie) and [mission progress](progress.md). Use `.\launch.cmd Talon --status` to check both run counts.
+Talon is the selected collector. We replayed fixed commands and tested load feedback on the same 100 particle packings. See [paired results and controller settings](adaptive.md), [comparison video](adaptive.md#comparison-movie) and [mission progress](progress.md). Use `.\launch.cmd Talon --status` to check both run counts. After generating the runs and clips, `.\launch.cmd Talon --movie` builds `out/talon/P10-SR-Talon-Adaptive.mp4`.
 
 Load stops fell from 22 to 12. Soil-only returns rose from 2 to 11, so mixed returns increased by just one. Adaptive Talon delivered 53.31 g per attempt at an estimated 0.797 g/J. Fixed Talon delivered 49.72 g at 0.821 g/J.
 
@@ -55,9 +67,7 @@ The [three-collector survey](survey.md) covers 300 attempts across Talon, Sweep 
 
 [Compare five sampling tools](scoops.md) on the same open slope. The original scoop, toothed bucket, rake, hood and sliding gate use the same arm. Run `.\launch.cmd Scoops --seeds 733` to reproduce the five-way trial, then `.\launch.cmd Scoops --tool excavator --seeds 733 --play` to inspect the bucket.
 
-Try [scooping soil and rock chips](regolith.md) on open ground. Watch the grains scatter as the blade advances, then follow the cutting edge down through the fork above bin 1. Run `.\launch.cmd Regolith` for live physics or `.\launch.cmd Lunar` for the recorded RTX close-ups.
-
-Run `.\launch.cmd SR` to try the [P10-SR sampling arm](sample-return.md) for the [rock and regolith sample-return mission](mission.md). See the [component and motor budgets](budgets.md) for its sizing estimates. The separate flat-track prototype below still uses the original 44 kg model.
+Run `.\launch.cmd SR` to try the [P10-SR sampling arm](sample-return.md) for the [rock and regolith sample-return mission](mission.md). Watch the scoop touch the pad, withdraw and tip above a bin. Press **G** to replay. See the [component and motor budgets](budgets.md) for its sizing estimates. The separate flat-track prototype below still uses the original 44 kg model.
 
 Review the [placement analysis](stability.md) and [mass properties, wheel loads and tipping results](stability-results.md) before fitting the battery and sample bins.
 

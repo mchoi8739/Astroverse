@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Jupiter's pull · Astroverse P01</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#08121b;color:#e9f2f5;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1180px;margin:auto;padding:3vh 4vw}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+small,.label{color:#9cb4c4;font-size:13px}
+.label{font:12px monospace;letter-spacing:2px;text-transform:uppercase}
+h1{font:normal clamp(32px,4vw,58px) Georgia;margin:5px 0 14px}
+section{display:grid;grid-template-columns:1fr 1fr;gap:5%;align-items:center;border-block:1px solid #284052;padding:18px 0}
+canvas{width:100%;display:block}
+#map{background:radial-gradient(ellipse,#102330,transparent 70%)}
+button,select{background:#132938;border:1px solid #365064;border-radius:6px;color:inherit;padding:9px 14px;font:inherit;cursor:pointer}
+button:hover,select:hover{border-color:#76decb}
+#play{background:#85ebd4;color:#0b1e29;min-width:86px}
+#number{font-size:clamp(28px,3.2vw,48px);color:#85ebd4;letter-spacing:-1px}
+b,output{font-variant-numeric:tabular-nums;font-weight:500}
+p{margin:10px 0}
+nav{margin:16px 0}
+input{width:100%;accent-color:#85ebd4;cursor:pointer}
+#graph{cursor:crosshair}
+@media(max-width:760px){section{grid-template-columns:1fr;gap:15px}#map{max-width:390px;margin:auto}}
+</style>
+<main>
+<header><div><span class="label">Astroverse / P01 · 170 Julian years</span>
+<h1>Jupiter’s pull</h1></div>
+<label>Follow &nbsp;<select id="planet"></select></label></header>
+<section>
+<div>
+<canvas id="map" width="1000" height="1000" aria-label="Heliocentric orbits in the J2000 ecliptic plane"></canvas>
+<div class="row"><small>● Full system &nbsp; ○ Without Jupiter</small><small id="scale"></small></div>
+</div>
+<div>
+<div class="label">3D separation &nbsp; / &nbsp; <span id="title"></span></div>
+<output id="number"></output>
+<div class="row"><small id="radial"></small><small id="angle"></small></div>
+<p>Remove Jupiter at the start. Keep all other initial states fixed. Compare positions relative to each run’s moving Sun.</p>
+<canvas id="graph" width="1040" height="420" aria-label="Separation over time in kilometres"></canvas>
+<div class="row"><small id="peak"></small><button id="jump">Go to peak</button></div>
+<p><small>Map shows the ecliptic projection. Dots are enlarged and can overlap. Faint paths trace the full model for one mean period. The chart includes out-of-plane motion.</small></p>
+</div>
+</section>
+<nav><button id="play">Play</button><output id="clock"></output>
+<div><button id="zero">Start</button> <button id="ten">Year 10</button> <button id="end">End</button></div></nav>
+<input type="range" id="time" min="0" aria-label="Elapsed time">
+<div class="row"><small>J2000 · JD 2451545.0 TDB</small><small>Samples every 2.5 days · Newtonian point masses · JPL Horizons initial states</small></div>
+</main>
+<script>
+"use strict";
+const {planets,sample,year,check,count}=/* DATA */;
+const $=id=>document.getElementById(id), menu=$("planet"), slider=$("time");
+const map=$("map").getContext("2d"), graph=$("graph").getContext("2d");
+const fmt=x=>Math.round(x).toLocaleString("en-US"), years=i=>(i*sample/year).toFixed(2);
+planets.forEach((p,i)=>{if(p.km)menu.add(new Option(p.name,i))});
+menu.value="5";
+slider.max=count-1;
+let frame=check, timer, peak, path;
+function choose(){
+  const p=planets[menu.value];
+  peak=p.km.indexOf(Math.max(...p.km));
+  $("title").textContent=p.name;
+  $("peak").textContent="Peak "+fmt(p.km[peak])+" km at year "+years(peak);
+  path=new Path2D();
+  p.km.forEach((d,i)=>path.lineTo(22+996*i/(count-1),352-295*d/p.km[peak]));
+  draw();
+}
+function draw(){
+  const k=Number(menu.value),p=planets[k],inner=k<4,span=inner?1.95:34;
+  slider.value=frame;
+  $("clock").textContent="Year "+years(frame)+"  ·  Day "+(frame*sample).toFixed(1);
+  $("number").textContent=fmt(p.km[frame])+" km";
+  $("radial").textContent="Full − control radius  "+fmt(p.radial[frame])+" km";
+  $("angle").textContent="Angle at Sun  "+p.angle[frame].toFixed(4)+"°";
+  $("scale").textContent="Map width "+2*span+" au";
+  const xy=([x,y])=>[500+x*500/span,500-y*500/span];
+  function dot(v,r,c,ring=false){
+    map.beginPath();map.arc(...xy(v),r,0,Math.PI*2);
+    map.fillStyle=map.strokeStyle=c;map.lineWidth=4;
+    if(ring)map.stroke();else map.fill();
+  }
+  map.clearRect(0,0,1000,1000);
+  map.strokeStyle="#213b4c";map.lineWidth=1;
+  map.beginPath();map.moveTo(0,500);map.lineTo(1000,500);map.moveTo(500,0);map.lineTo(500,1000);map.stroke();
+  const visible=planets.slice(inner?0:4,inner?4:8);
+  for(const q of visible){
+    map.beginPath();map.strokeStyle=q===p?q.color+"aa":"#405569";map.lineWidth=2;
+    for(let i=0;i<=q.days/sample;i+=Math.max(1,Math.floor(q.days/sample/720)))map.lineTo(...xy(q.xy[i]));
+    map.closePath();map.stroke();
+  }
+  dot([0,0],12,"#ffda88");
+  map.font="30px system-ui";
+  for(const q of visible){
+    const [x,y]=xy(q.xy[frame]);
+    dot(q.xy[frame],q===p?12:8,q.color);
+    const left=x+map.measureText(q.name).width+26>1000;
+    map.fillStyle=q.color;map.textAlign=left?"right":"left";
+    map.fillText(q.name,x+(left?-21:21),y-14);
+  }
+  dot(p.other[frame],19,"#85ebd4",true);
+  graph.clearRect(0,0,1040,420);
+  graph.font="30px system-ui";graph.strokeStyle="#345064";graph.lineWidth=2;
+  graph.fillStyle="#9cb4c4";graph.fillText(fmt(p.km[peak])+" km",22,37);
+  for(const y of [57,204.5,352]){
+    graph.beginPath();graph.moveTo(22,y);graph.lineTo(1018,y);graph.stroke();
+  }
+  graph.fillText("0",22,396);graph.fillText("85",505,396);graph.fillText("170 yr",936,396);
+  graph.strokeStyle="#85ebd4";graph.lineWidth=3;graph.stroke(path);
+  const x=22+996*frame/(count-1),y=352-295*p.km[frame]/p.km[peak];
+  graph.strokeStyle="#fff";graph.lineWidth=2;graph.beginPath();graph.moveTo(x,57);graph.lineTo(x,352);graph.stroke();
+  graph.beginPath();graph.arc(x,y,9,0,Math.PI*2);graph.fillStyle="#fff";graph.fill();
+}
+function stop(){clearInterval(timer);timer=null;$("play").textContent="Play"}
+function seek(i){stop();frame=Math.min(count-1,Math.max(0,i));draw()}
+slider.oninput=()=>seek(Number(slider.value));
+menu.onchange=()=>{stop();choose()};
+$("jump").onclick=()=>seek(peak);
+$("zero").onclick=()=>seek(0);
+$("ten").onclick=()=>seek(check);
+$("end").onclick=()=>seek(count-1);
+$("graph").onclick=e=>seek(Math.round((e.offsetX/$("graph").clientWidth*1040-22)/996*(count-1)));
+$("play").onclick=()=>{
+  if(timer)return stop();
+  if(frame===count-1)frame=0;
+  $("play").textContent="Pause";
+  timer=setInterval(()=>{
+    frame=Math.min(count-1,frame+(Number(menu.value)<4?1:16));
+    draw();if(frame===count-1)stop();
+  },50);
+};
+choose();
+</script>
+</html>

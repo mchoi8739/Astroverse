@@ -4,63 +4,17 @@ A personal lab for space physics and robotics with NVIDIA Warp, OpenUSD and Isaa
 
 Explore [related research on Omniverse and Isaac in space science](docs/related-work.md) across all 20 projects, from lunar excavation to galaxy collisions.
 
-## P10-SR · Return to the lander
-
-https://github.com/user-attachments/assets/24b5e462-a94f-4c44-8afc-9ac9f4851945
-
-**[Download the 1080p original](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Homecoming.mp4)** · [Interactive field log](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Flight-Log.html) · [Experiment data · 205 MB](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Flight-Data.zip) · [All return files](https://github.com/mchoi8739/Astroverse/releases/tag/p10-sr-return-01)
-
-The rover delivered **903.87 g** from three sites in **33 min 49 s** of simulated operations, including handling allowances. Two runs matched. The rover stopped **5.23 mm** from the handoff mark on a level route built from separate PhysX scenes.
-
-Download the HTML field log and open it locally. Select a site and move the slider to compare the surface before and after sampling. The [mission report](experiments/surface-exploration/P10-lunar-rover/sortie.md) explains why the original centre-based trace counted 855.18 g and how the second check accounted for all 206 returned bodies.
-
-[Site inventory](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Flight-Manifest.csv) · [206 particle paths](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Flight-Particles.csv) · [Route](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Route.csv) · [Mission results](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Flight-Results.json)
-
-## P10-SR · Loose sand, fines and rock
-
-[Download the comparison film · 44 s](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Fine-Regolith.mp4) · [RTX close-ups](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Grain-Closeups.mp4) · [Particle model and results](experiments/surface-exploration/P10-lunar-rover/fines.md) · [Rover progress](experiments/surface-exploration/P10-lunar-rover/progress.md)
-
-The GPU replay resolves 333,753 particles against the recorded Talon motion. A single illustrative transfer retained 517 sand grains, 13 fine grains and one rock. This finer bed was tested separately from the three-site return.
-
-## Videos and experiment data
-
-Browse the [simulation library](experiments/surface-exploration/P10-lunar-rover/downloads.md) or download the [index of 48 individual MP4s](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Video-Index.csv). The [return mission](https://github.com/mchoi8739/Astroverse/releases/tag/p10-sr-return-01) and [earlier collector studies](https://github.com/mchoi8739/Astroverse/releases/tag/p10-sr-granular-01) have separate data bundles.
-
-| Experiment | Film | Data |
-| --- | --- | --- |
-| Three-site return | [Return film](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Homecoming.mp4) · [Uncaptioned replay](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Return-Clean.mp4) | [Final runs](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Flight-Data.zip) · [OpenUSD scenes](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-return-01/P10-SR-Return-Scenes.zip) |
-| Loose grains | [Original and new beds](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Fine-Regolith.mp4) | [Counts and masses](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Fines.csv) |
-| Adaptive control | [Fixed and adaptive Talon](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Talon-Adaptive.mp4) | [100 matched pairs](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/Talon-100-Pairs.csv) |
-| Energy and reliability | [Talon, Sweep and hybrid](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Survey-100.mp4) | [300 attempts](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-300-Trials.csv) |
-| Tool selection | [Ten collectors](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Ten-733.mp4) | [Pilot means](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-granular-01/P10-SR-Ten-Means.csv) |
-
-### Fixed and adaptive Talon
-
-[Controller comparison](experiments/surface-exploration/P10-lunar-rover/adaptive.md) · [Rover progress](experiments/surface-exploration/P10-lunar-rover/progress.md) · [Reproduce the comparison movie](experiments/surface-exploration/P10-lunar-rover/adaptive.md#comparison-movie)
-
-Talon led the [three-collector survey](experiments/surface-exploration/P10-lunar-rover/survey.md) at 0.821 g per estimated joule. We tested whether adjusting boom height and claw speed under load could improve collection on those same 100 packings. Run `.\launch.cmd Talon --status` for local trial counts. After generating the runs and clips, `.\launch.cmd Talon --movie` builds `out/talon/P10-SR-Talon-Adaptive.mp4`.
-
-### Earlier demonstration · Open-ground sampling · Take 03
-
-https://github.com/user-attachments/assets/1542d314-903f-4aa0-917c-74a6508dd1a0
-
-[Download the 1080p replay](https://github.com/mchoi8739/Astroverse/releases/download/p10-sr-take-03/P10-SR-Lunar.mp4) · [Experiment guide](experiments/surface-exploration/P10-lunar-rover/regolith.md)
-
-Watch the scoop cut into the open slope at 00:11 and tip downward between the two fork arms at 00:44. The rover collected 27.00 g in the bin. Run `.\launch.cmd Lunar` to replay the experiment in Isaac Sim.
-
-Earlier runs · [Backward pour](https://github.com/mchoi8739/Astroverse/releases/tag/p10-sr-take-02) · [First prototype](https://github.com/mchoi8739/Astroverse/releases/tag/p10-sr-take-01)
-
 [20-project roadmap](docs/roadmap.md) · [Setup and launch](docs/setup.md) · [Gravity experiment](docs/gravity.md) · [Research log](docs/log/README.md) · [Recording workflow](AGENTS.md)
 
+## Explore the simulations
+
+| Project | What to look for | Open the project |
+| --- | --- | --- |
+| [P10 · Lunar rover](experiments/surface-exploration/P10-lunar-rover/README.md) | Follow the rover from its first scoop to a three-site sample return. | [Return film](experiments/surface-exploration/P10-lunar-rover/README.md#three-site-return) · [First scoop on open ground](experiments/surface-exploration/P10-lunar-rover/README.md#open-ground-sampling) · [Videos and data](experiments/surface-exploration/P10-lunar-rover/README.md#earlier-releases) |
+| [P07 · Galaxy collision](experiments/particle-dynamics/P07-galaxy-collision/README.md) | Compare tidal tails, star formation and dust over 1.2 billion years. | [Three local films](experiments/particle-dynamics/P07-galaxy-collision/README.md#watch-the-encounter) |
+| [P01 · Solar System](experiments/orbital-mechanics/P01-solar-system/README.md) | Compare 170 years of planetary motion with and without Jupiter. | [Interactive chart and OpenUSD replay](experiments/orbital-mechanics/P01-solar-system/README.md#explore-the-orbits) |
+
 ## Project catalog
-
-**[P10-SR · Collect lunar soil and rocks](experiments/surface-exploration/P10-lunar-rover/regolith.md)** — Run `.\launch.cmd Lunar` for the RTX replay or `.\launch.cmd Regolith` to run the contact experiment with live mass readings.
-
-**[P10-SR · Sampling arm](experiments/surface-exploration/P10-lunar-rover/sample-return.md)** — Run `.\launch.cmd SR` for a live arm cycle in Isaac Sim. Watch the scoop contact the pad, withdraw and tip above a bin. Press **G** to replay.
-
-Start with the [four-metre drop](docs/gravity.md) or drive the [P10 lunar rover](experiments/surface-exploration/P10-lunar-rover/README.md) on a flat 10 m course. The other 19 projects are planned.
-
-Run `.\launch.cmd Rover` from the configured Windows checkout. Hold **W/S** to drive and **A/D** to turn. Release to brake. Press **R** to reset or **C** to change the fixed view.
 
 Browse the [experiment folders](experiments/README.md) by subject or follow this suggested order. Track completed runs in the [roadmap](docs/roadmap.md).
 
