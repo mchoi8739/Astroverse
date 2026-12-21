@@ -2,6 +2,8 @@
 
 A personal lab for space physics and robotics with NVIDIA Warp, OpenUSD and Isaac Sim.
 
+Explore [related research on Omniverse and Isaac in space science](docs/related-work.md) across all 20 projects, from lunar excavation to galaxy collisions.
+
 ## P10-SR · Return to the lander
 
 https://github.com/user-attachments/assets/24b5e462-a94f-4c44-8afc-9ac9f4851945
