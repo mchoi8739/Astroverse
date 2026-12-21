@@ -4,6 +4,10 @@
 
 **How do viewing angle and frequency shifts change the image?**
 
+## Omniverse stack
+
+**Planned.** No Omniverse components have been used yet. NVIDIA Warp could evaluate emission and frequency shifts where [P08 rays](../P08-black-hole-lensing/README.md) intersect the disk. The brightness comparison would use the same rays with the shifts switched off.
+
 ## First build
 
 Add a thin emitting annulus to the lensing model. Fix the emissivity law and observer frequency band.

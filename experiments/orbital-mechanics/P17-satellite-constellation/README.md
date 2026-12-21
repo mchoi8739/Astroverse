@@ -4,6 +4,10 @@
 
 **How does orbital plane spacing change revisit times?**
 
+## Omniverse stack
+
+**Planned.** No Omniverse components have been used yet. NVIDIA Warp could propagate batches of satellites on CUDA. OpenUSD could replay the resulting positions alongside a rotating Earth and a ground station.
+
 ## First build
 
 Place one satellite in a circular orbit. Define Earth rotation, a ground site and a minimum elevation angle.

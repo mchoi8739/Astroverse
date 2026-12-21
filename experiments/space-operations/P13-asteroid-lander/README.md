@@ -4,6 +4,10 @@
 
 **Will a lander rebound or remain on a rotating asteroid?**
 
+## Omniverse stack
+
+**Planned.** No Omniverse components have been used yet. A custom gravity model could apply forces to a lander in Isaac Sim. PhysX could handle the landing gear’s contact and rebound on the rotating OpenUSD surface.
+
 ## First build
 
 Define the body mass, spin and surface geometry. Start with radial descent over a known point.

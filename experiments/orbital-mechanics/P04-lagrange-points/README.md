@@ -4,6 +4,10 @@
 
 **How do displaced test particles move near L1 and L4?**
 
+## Omniverse stack
+
+**Planned.** No Omniverse components have been used yet. OpenUSD could place the five equilibrium points and both perturbed tracks under a common rotating frame. The solver would check the acceleration residuals before export.
+
 ## First build
 
 Define a rotating frame with unit separation and an explicit primary mass ratio.

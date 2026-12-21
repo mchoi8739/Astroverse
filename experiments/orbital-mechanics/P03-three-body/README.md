@@ -4,6 +4,10 @@
 
 **When does a tiny displacement become visible?**
 
+## Omniverse stack
+
+**Planned.** No Omniverse components have been used yet. OpenUSD could replay both triples on one timeline so the first visible divergence can be compared with the separation curve. [P01](../P01-solar-system/playback.py) has an example of time-sampled positions.
+
 ## First build
 
 Save one initial state and a second with a single small position offset. Record both in the same units.

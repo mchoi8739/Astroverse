@@ -4,6 +4,10 @@
 
 **How does impact speed affect the largest surviving fragment?**
 
+## Omniverse stack
+
+**Planned.** No Omniverse components have been used yet. NVIDIA Warp could advance the fragments after a prescribed breakup rule assigns their masses and velocities. OpenUSD could replay the debris cloud for both impact speeds.
+
 ## First build
 
 Set two initial masses, radii and velocities in the centre-of-mass frame. Specify a fragmentation rule.

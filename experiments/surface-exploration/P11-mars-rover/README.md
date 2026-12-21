@@ -4,6 +4,10 @@
 
 **Can the rover avoid obstacles while reaching a waypoint?**
 
+## Omniverse stack
+
+**Planned.** No Omniverse components have been used yet. Isaac Sim could pair a camera and RTX lidar with a rover on an OpenUSD course. PhysX could simulate wheel contact under Martian gravity using [P10’s driving model](../P10-lunar-rover/drive.py) as a starting point.
+
 ## First build
 
 Add a calibrated camera and lidar to the rover. Save a repeatable map with one obstacle and one goal.

@@ -4,6 +4,10 @@
 
 **How accurately can we reproduce a circular binary orbit?**
 
+## Omniverse stack
+
+**Planned.** No Omniverse components have been used yet. After the CPU period check, an OpenUSD replay could show both stars orbiting a stationary barycentre. [P01's exporter](../P01-solar-system/playback.py) shows how to store positions at each time sample.
+
 ## First build
 
 Choose masses and separation. Set opposing velocities so the barycentre stays at rest.

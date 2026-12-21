@@ -4,7 +4,7 @@
 
 **Watch** · [Return to the lander](#three-site-return) · [Open-ground sampling](#open-ground-sampling) · [All 48 recordings](downloads.md#individual-mp4s)
 
-**Explore** · [Videos and measurements](#earlier-releases) · [Collector trials](#talon-control-study) · [Drive the rover](#drive-the-rover) · [Libraries and tools](#libraries-and-tools)
+**Explore** · [Videos and measurements](#earlier-releases) · [Collector trials](#talon-control-study) · [Drive the rover](#drive-the-rover) · [Omniverse stack](#omniverse-stack) · [Libraries and tools](#libraries-and-tools)
 
 ## Three-site return
 
@@ -71,7 +71,13 @@ Run `.\launch.cmd SR` to try the [P10-SR sampling arm](sample-return.md) for the
 
 Review the [placement analysis](stability.md) and [mass properties, wheel loads and tipping results](stability-results.md) before fitting the battery and sample bins.
 
-## Libraries and tools
+## Omniverse stack
+
+**Isaac Sim 6.2.0 on Omniverse Kit** opens the OpenUSD rover and terrain. CPU PhysX handles the wheels, arm and sample contacts during the [return mission](sortie.md). The [Kit viewport](lunar_view.py) uses the RTX renderer (`RealTimePathTracing`) to turn recorded motion into the film.
+
+**NVIDIA Warp on CUDA** runs the separate [fine-grain solver](fines_solver.py) and [arm feedback experiment](field_feedback.py). The main mission uses larger soil particles in PhysX. Its sample masses come from those runs.
+
+### Libraries and tools
 
 The [Windows launcher](../../../launch.cmd) builds scenes with the repository's Python environment (`.venv`) and opens them with Isaac Sim 6.2.0 (`python.bat`). The two environments exchange USD files in `out/`. The versions below describe the Windows setup we tested.
 

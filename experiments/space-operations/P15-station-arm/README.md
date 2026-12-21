@@ -4,6 +4,10 @@
 
 **Can a robotic arm move a payload without violating joint limits?**
 
+## Omniverse stack
+
+**Planned.** No Omniverse components have been used yet. Isaac Sim could run the arm controller against an OpenUSD model of the fixtures. PhysX could resolve joint limits and gripper contact during the transfer.
+
 ## First build
 
 Fix the base and set two reachable fixture poses. Check the gripper frame against the payload frame.

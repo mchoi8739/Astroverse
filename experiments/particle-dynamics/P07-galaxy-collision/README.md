@@ -6,7 +6,7 @@
 
 ## Watch the encounter
 
-[Collisionless baseline](#collisionless-baseline) · [Gas and star formation](#gas-and-star-formation) · [Four-panel comparison](#four-panel-comparison)
+[Collisionless baseline](#collisionless-baseline) · [Gas and star formation](#gas-and-star-formation) · [Four-panel comparison](#four-panel-comparison) · [Omniverse stack](#omniverse-stack)
 
 ### Collisionless baseline
 
@@ -31,6 +31,18 @@ https://github.com/user-attachments/assets/38041179-8ca0-4a14-92f2-f6dcbbf86404
 At **00:02.4**, compare the top row with and without dust. At **00:14.7**, look for the young stars in blue at lower right and see how much of the central burst the dust hides. This close-up covers 250–849 Myr.
 
 [Original MP4 · 1080p · 20 s](https://github.com/mchoi8739/Astroverse/releases/download/p07-galaxy-collision/P07-Layers.mp4) · [Read the panels](starburst.md#watch-the-two-films) · Local file `out/galaxy/starburst/P07-Layers.mp4`
+
+## Omniverse stack
+
+**NVIDIA Warp 1.20.1 on CUDA** computes the particle trajectories and synthetic images for the [baseline](#collisionless-baseline) and [gas encounter](#gas-and-star-formation). The [gas run](../../../docs/log/2026-12-21.md#p07-single-gpu-execution-and-physical-limits) used a GeForce RTX 5070 Ti. Both experiments run in the [project Python environment](../../../requirements.txt) without Isaac Sim, Kit, PhysX, a USD stage or the Omniverse RTX renderer.
+
+| Stage | What runs in Warp |
+| --- | --- |
+| Gravity | [Gravity kernels](dynamics.py) sum softened particle forces and advance the massive bodies. [Light tracers](tracers.py) follow the recorded field without changing it. |
+| Gas and star formation | The [gas solver](gas_physics.py) uses `wp.HashGrid` to find neighbours for density and pressure calculations. A separate kernel converts gas parcels into stellar populations. |
+| Synthetic images | [Image kernels](film.py) project the tracers, blur the light and map it to display colours. The [dust pass](dust.py) estimates how much light foreground gas absorbs. |
+
+NumPy stores the trajectory arrays and assembles the [four-panel comparison](gas_comparison.py). FFmpeg encodes the frames as H.264 video.
 
 ## Reproduce the film
 

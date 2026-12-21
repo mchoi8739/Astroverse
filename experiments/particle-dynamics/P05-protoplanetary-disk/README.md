@@ -4,6 +4,10 @@
 
 **How does a companion redistribute material in a disk?**
 
+## Omniverse stack
+
+**Planned.** No Omniverse components have been used yet. NVIDIA Warp could advance disk tracers on CUDA with and without the perturber. The [P07 tracer code](../P07-galaxy-collision/tracers.py) illustrates how to follow a prescribed gravitational field.
+
 ## First build
 
 Initialize circular tracer orbits in a central potential. Save the random seed and initial radial bins.

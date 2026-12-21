@@ -10,6 +10,12 @@ After ten years, Saturn's positions in the two runs were **19.45 million km apar
 
 [Compare the measurements](#measurements) or [build the local replays](#reproduce-the-experiment). In `out/solar/solar.html`, follow Saturn and switch from **Year 10** to **End**. Watch how far the ring moves from the planet while both stay near the same orbital path. For the full model in 3D, open `out/solar/solar.usdc` in an OpenUSD viewer.
 
+## Omniverse stack
+
+**OpenUSD for 3D playback.** The [CPU solver](solar.py) integrates both systems with NumPy in double precision. The [exporter](playback.py) reads the saved trajectories and uses OpenUSD (`usd-core` 26.11) to write `solar.usdc`. It animates `UsdGeom.Sphere` positions with time samples, draws each orbit with `UsdGeom.BasisCurves` and reopens the stage to check the positions.
+
+The [browser comparison](view.html) runs independently of USD. The [verified run](../../../docs/log/2026-12-21.md#p01-solar-system-and-jupiters-influence) used no Warp, PhysX or Omniverse Kit runtime. Isaac Sim is an optional viewer for the USD file. Playback there remains untested.
+
 ## Reproduce the experiment
 
 Use the [pinned Windows environment](../../../docs/setup.md) with NumPy and usd-core. Run these PowerShell commands individually from the repository root. The [serial runner](../../../tools/serial_run.py) requires nvidia-smi on this shared machine. If it returns 75, wait for the current job and retry that line. The model uses the CPU. The saved inputs work offline.

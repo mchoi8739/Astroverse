@@ -4,6 +4,10 @@
 
 **How much fuel does a controlled lunar descent require?**
 
+## Omniverse stack
+
+**Planned.** No Omniverse components have been used yet. Isaac Sim could apply the commanded thrust to a PhysX rigid body. A Kit panel could show altitude, speed and remaining fuel as the lander approaches the pad.
+
 ## First build
 
 Start above a level pad with a vertical thruster. Define dry mass, fuel, thrust limits and a throttle input.

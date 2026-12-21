@@ -4,6 +4,10 @@
 
 **Which gait settings keep a legged robot upright on the Moon?**
 
+## Omniverse stack
+
+**Planned.** No Omniverse components have been used yet. Isaac Sim could replay the same gait under two gravity settings. PhysX contact reports could track when each foot touches or leaves the surface.
+
 ## First build
 
 Choose a legged model, initial posture and fixed walking interval. Record foot contacts.

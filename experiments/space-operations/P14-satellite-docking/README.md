@@ -4,6 +4,10 @@
 
 **Can the chaser dock and still abort an unsafe approach?**
 
+## Omniverse stack
+
+**Planned.** No Omniverse components have been used yet. OpenUSD could define the two docking frames. A relative orbit solver could drive the approach in Isaac Sim, with PhysX handling contact at the docking port.
+
 ## First build
 
 Define the target frame and close the distance along one axis with bounded thrust.

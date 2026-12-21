@@ -4,6 +4,10 @@
 
 **How does exposure time affect detection of faint stars?**
 
+## Omniverse stack
+
+**Planned.** No Omniverse components have been used yet. A custom NVIDIA Warp kernel could distribute stellar flux across detector pixels using the chosen point-spread function. The photometry checks would use the simulated counts before display scaling.
+
 ## First build
 
 Render a synthetic star field with known fluxes, pixel scale and a specified point-spread function.

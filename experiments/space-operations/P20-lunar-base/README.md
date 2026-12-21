@@ -4,6 +4,10 @@
 
 **Can a rover deliver supplies under the site's lighting constraints?**
 
+## Omniverse stack
+
+**Planned.** No Omniverse components have been used yet. OpenUSD could compose the terrain, facilities and [P10 rover](../../surface-exploration/P10-lunar-rover/README.md#omniverse-stack). Kit and the RTX renderer could replay the supply route under site-specific lighting.
+
 ## First build
 
 Choose a reference site, record its coordinate system and mark a route between two facilities.

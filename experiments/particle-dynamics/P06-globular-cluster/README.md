@@ -4,6 +4,10 @@
 
 **How do numerical errors change with particle count?**
 
+## Omniverse stack
+
+**Planned.** No Omniverse components have been used yet. NVIDIA Warp could evaluate softened gravity on CUDA for comparison with a direct CPU sum. See [P07’s implementation](../P07-galaxy-collision/dynamics.py) for the force calculation.
+
 ## First build
 
 Create a seeded spherical cluster. Document the velocity distribution and gravitational softening.

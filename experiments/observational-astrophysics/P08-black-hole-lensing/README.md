@@ -4,6 +4,10 @@
 
 **How does light deflection vary with impact parameter?**
 
+## Omniverse stack
+
+**Planned.** No Omniverse components have been used yet. A custom NVIDIA Warp kernel could integrate one Schwarzschild light ray per GPU thread. The weak-field test would compare its deflection with the analytical prediction.
+
 ## First build
 
 Trace equatorial null rays around a Schwarzschild black hole. State the distance units and observer position.

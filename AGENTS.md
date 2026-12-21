@@ -35,6 +35,7 @@ For an explanation, briefly record the question, conclusion, supporting evidence
 ### Simulation results
 
 - Put each simulation's media, key measurements, limitations, data links and reproduction steps in its own project README under `experiments/`. Make playback easy to find near the top of the page.
+- Keep an `Omniverse stack` section in each project README. At the first run and after stack changes, identify what handled physics, scene authoring, rendering and playback where applicable. Link the implementation and distinguish tested components from proposals and optional viewers.
 - For a published video, embed the playable GitHub attachment when available and link to the original recording. For local outputs, give the paths and explain how to generate and open them. Keep generated files out of Git.
 - Use the root README as a short catalog linking to project READMEs. Keep players, release downloads and detailed results on the project pages. Check the catalog links and preserve access to earlier recordings when moving content.
 
