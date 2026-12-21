@@ -6,17 +6,35 @@
 
 ## Watch the encounter
 
-Open the local MP4s below after running the corresponding experiment from the repository root. The wide views cover 1.2 billion years. The four-panel comparison zooms in on a shorter period.
+[Collisionless baseline](#collisionless-baseline) · [Gas and star formation](#gas-and-star-formation) · [Four-panel comparison](#four-panel-comparison)
 
-| Film | Local file | What to watch |
-| --- | --- | --- |
-| Collisionless baseline | `out/galaxy/P07-Galaxy-Collision.mp4` | First passage at **00:10.8**, tidal arms at **00:14–00:18** and the compact remnant near **00:30**. |
-| Gas and star formation | `out/galaxy/starburst/P07-Starburst.mp4` | At **00:10.7** a dust lane crosses the bulges. Follow the arms as the cores move apart. |
-| Four-panel comparison | `out/galaxy/starburst/P07-Layers.mp4` | At **00:02.4** compare the views with and without dust. At **00:14.7** check how much of the central burst the dust hides. |
+### Collisionless baseline
 
-Use `.\launch.cmd Galaxy` for the [baseline](#reproduce-the-film) and `.\launch.cmd Galaxy gas` for the [two gas films and their data](starburst.md#run-and-verify). The [gas study](starburst.md) measured 4.46 times as much new stellar mass in the encounter as in both isolated controls combined for this realization. The measurements below describe the collisionless model.
+https://github.com/user-attachments/assets/dea7fbb5-1ff5-42eb-846b-8fcffd3f9cd2
+
+Watch the first passage at **00:10.8**. Two tidal arms stretch out at **00:14–00:18**. Look for the compact remnant near **00:30**. This view spans 1.2 billion years.
+
+[Original MP4 · 1080p · 40 s](https://github.com/mchoi8739/Astroverse/releases/download/p07-galaxy-collision/P07-Galaxy-Collision.mp4) · [Reproduce the film](#reproduce-the-film) · Local file `out/galaxy/P07-Galaxy-Collision.mp4`
+
+### Gas and star formation
+
+https://github.com/user-attachments/assets/4c946405-2c14-4702-909b-9af34dbfe244
+
+Compare the same 1.2 billion years with gas in both disks. At **00:10.7** a dust lane crosses the bulges. Follow the arms as the cores move apart.
+
+[Original MP4 · 1080p · 40 s](https://github.com/mchoi8739/Astroverse/releases/download/p07-galaxy-collision/P07-Starburst.mp4) · [Gas model and data](starburst.md#run-and-verify) · Local file `out/galaxy/starburst/P07-Starburst.mp4`
+
+### Four-panel comparison
+
+https://github.com/user-attachments/assets/38041179-8ca0-4a14-92f2-f6dcbbf86404
+
+At **00:02.4**, compare the top row with and without dust. At **00:14.7**, look for the young stars in blue at lower right and see how much of the central burst the dust hides. This close-up covers 250–849 Myr.
+
+[Original MP4 · 1080p · 20 s](https://github.com/mchoi8739/Astroverse/releases/download/p07-galaxy-collision/P07-Layers.mp4) · [Read the panels](starburst.md#watch-the-two-films) · Local file `out/galaxy/starburst/P07-Layers.mp4`
 
 ## Reproduce the film
+
+The commands below reproduce the collisionless baseline. Use `.\launch.cmd Galaxy gas` for the [two gas films and their data](starburst.md#run-and-verify). The [gas study](starburst.md) measured 4.46 times as much new stellar mass in the encounter as in both isolated controls combined for this realization.
 
 Use the [project Python environment](../../../docs/setup.md) and a CUDA GPU. Supply FFmpeg with libx264 on PATH, via `FFMPEG_EXE`, or in the existing `out/video-tools/imageio_ffmpeg/binaries` folder. Allow about 6 GB of free space for a first run. From PowerShell in the repository root, run
 

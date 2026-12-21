@@ -6,7 +6,7 @@ How much more stellar mass forms when the same two gas disks encounter each othe
 
 ## Watch the two films
 
-The files are local in `out/galaxy/starburst/`. Both run at 30 frames per second with 1 Myr per frame.
+Play the [gas encounter](README.md#gas-and-star-formation) and the [four-panel comparison](README.md#four-panel-comparison) on the project page. Both run at 30 frames per second with 1 Myr per frame. Local runs write both files to `out/galaxy/starburst/`.
 
 - **P07-Starburst.mp4** covers 0–1,200 Myr. At 00:10.7 a dark lane crosses the two bulges. At 00:14 the tidal arms wrap around them. The cores pass close again and the view widens to follow the debris.
 - **P07-Layers.mp4** shows 250–849 Myr at a closer scale. The upper views share the same camera and intrinsic light. The left includes dust and the right bypasses extinction. The lower views isolate viscous energy loss in orange and populations younger than 50 Myr in blue. At 00:02.4 compare the dust lane with the interacting gas. At 00:14.7 inspect how much of the central burst the dust hides. The lower panels use separate brightness scales.
