@@ -1,0 +1,68 @@
+# P07 · A gas-rich major merger at higher resolution
+
+[Project and playback](README.md) · [Previous gas model](starburst.md) · [Setup](../../../docs/setup.md) · [Research log](../../../docs/log/2026-12-21.md#p07-higher-resolution-galaxy-interaction-on-a-single-rtx-5070-ti)
+
+## Reproduce the experiment
+
+Use the project Python environment with Warp, NumPy, CUDA, nvidia-smi and [FFmpeg](README.md#reproduce-the-film). Reserve 90 GB of free space for the full pair, the two pilots and the film. The commands assume PowerShell at the repository root. The [serial runner](../../../tools/serial_run.py) returns 75 when another job holds the simulation slot or CUDA is busy. Wait for that job to finish before retrying.
+
+```powershell
+$py = ".\.venv\Scripts\python.exe"
+$p = "experiments/particle-dynamics/P07-galaxy-collision"
+& $py -B tools/serial_run.py $py -B -m unittest discover -s $p -v
+& $py -B tools/serial_run.py $py -B "$p/campaign.py" pilot --save
+& $py -B tools/serial_run.py $py -B "$p/campaign.py" pilot --thermal --save
+& $py -B tools/serial_run.py $py -B "$p/campaign.py" full --thermal --save
+& $py -B "$p/deep_audit.py" pilot-pair pilot-pair-thermal full-pair-thermal --scan
+& $py -B tools/serial_run.py $py -B "$p/deep_film.py" full --thermal --proof
+& $py -B tools/serial_run.py $py -B "$p/deep_film.py" full --thermal
+& $py -B tools/serial_run.py $py -B "$p/deep_layers.py" full
+Invoke-Item out/galaxy/deep/full-pair-thermal/P07-Deep-4K.mp4
+Invoke-Item out/galaxy/deep/full-pair-thermal/P07-Deep-Layers.mp4
+```
+
+The full calculation is independent of the pilots. Each invocation of [campaign.py](campaign.py) creates a directory in `out/galaxy/deep/`. The full pair with both feedback channels uses `full-pair-thermal/`. A completed run skips integration on restart. To pause, create an empty file named `pause` inside the running directory. Wait for the next diagnostic sample and the checkpoint write before removing that flag. Repeat the same command to resume. Use separate output directories for changes to model parameters or code. The manifest checks runtime settings only. Parallel floating-point accumulation can change rounding and eventually the individual star formation histories.
+
+| Local data | Meaning |
+| --- | --- |
+| `config.json`, `complete.json` | Initial configuration and completion marker with the final sample |
+| `series.csv` | One row per Myr including core separation (kpc), cumulative births, remaining gas count, mean dust fraction, temperature and timings |
+| `checks.json` | Device samples every 10 Myr and direct gravity checks every 50 Myr |
+| `checkpoint.npz` | Latest restart state with positions, velocities and gas variables, replaced every 50 Myr |
+| `birth.npy` | Conversion time in Myr or −1 for surviving gas, in original particle order |
+| `frames/NNNN.npz` | Positions of gas and its descendants, original stars and bulges in kpc. Display channels store dust fraction, log₁₀ temperature in K, square root of viscous work per mass and smoothing length in kpc. Halos contribute gravity and stay outside the optical frames. |
+| `audit.json` | Independent reconstruction of mass and event counts, diagnostics and frame checks from [deep_audit.py](deep_audit.py) |
+| `panels.csv` | Frame times, horizontal field of view and number of populations younger than 50 Myr across the entire pair |
+
+The [four-panel film](deep_layers.py) uses FFmpeg drawtext and Segoe UI Bold on Windows. At upper left, starlight passes through intervening dust. Upper right shows integrated optical depth on a nonlinear scale. Lower left shows recent viscous dissipation in orange and gas above 100,000 K in blue. Lower right isolates stellar populations younger than 50 Myr with the youngest in pink. Each diagnostic uses its own intensity scale. The view narrows from 62 to 19 kpc during the return encounter.
+
+## How to check the results
+
+The full-size calculation is in progress. Run the archive check and the renderers after `complete.json` appears. The [pilot runs and initial force checks](../../../docs/log/2026-12-21.md#p07-higher-resolution-galaxy-interaction-on-a-single-rtx-5070-ti) provide early validation. At 50 Myr intervals, compare 512 fixed targets with direct gravitational sums accumulated in double precision. The limits are 0.5% for the 95th percentile and 1% for the 99th percentile of the relative force errors. Individual errors can exceed those limits. We also require centre-of-mass drift ≤ 0.1 kpc and relative angular momentum change ≤ 1%. These are numerical diagnostics for this model. They do not measure agreement with an observed merger.
+
+The two pilot runs use the original explicit gas work update. Larger runs include the quadratic change in specific kinetic energy, subtracting |Δv|²/2 from the thermal work before cooling. A [head-on collision test](test_deep.py) motivated this change. The differences in time step, opening angle and work update also affect comparisons across resolutions.
+
+## What the GPU computes
+
+The [initial conditions](README.md#model-and-sources) use the same aligned, equal-mass disks and live bulges and halos as the earlier experiment. Each disk supplies 8 billion solar masses of gas as in the [gas study](starburst.md#physical-assumptions). Each whole galaxy has 250 billion solar masses. The initial velocity prescription retains the baseline ring softening and approximate Jeans solution, so the disks can adjust before impact.
+
+| Quantity | Earlier gas pair | Pilot | Full |
+| --- | ---: | ---: | ---: |
+| Gravitating particles | 49,152 | 163,840 | 10,485,760 |
+| Initial gas parcels | 16,384 | 32,768 | 1,048,576 |
+| Solar masses per gas parcel | 976,562.50 | 488,281.25 | 15,258.79 |
+| Plummer softening in pc | 360 | 180 | 60 |
+| Gravity interval in Myr | 0.5 | 0.25 | 0.125 |
+| Gas smoothing length in pc | 420 | 90–720 | 30–240 |
+
+**Gravity.** [tree.py](tree.py) rebuilds a Morton-sorted octree on the GPU at each gravity step. Sources in distant cells contribute a second-order expansion of the softened Newtonian force. The enclosing radius about the cell's centre of mass must be smaller than θ times the target distance and the target must lie outside that cell. Open other cells down to direct sums at leaves. The 18-level key range of ±512 kpc applies to spatial sorting. The moments, bounds and forces use the original coordinates even outside that range. This approach draws on [GPU tree gravity](https://arxiv.org/abs/1106.1900). The pilot uses θ = 0.55 and the full run uses 0.48. [deep.py](deep.py) applies half gravity kicks on either side of the drift and gas evolution.
+
+**Hydrodynamics.** [plasma.py](plasma.py) estimates density using the [Wendland C2 kernel](https://arxiv.org/abs/1204.2471) with support 2h. Each substep moves h 60% toward the bounded target 1.24 (m/ρ)¹ᐟ³. For each directed kernel contribution, apply the opposite impulse to its neighbour. Converging flows dissipate through artificial viscosity. The global gas time step is at most 0.38 times the smallest ratio of smoothing length to pair signal speed. Thermal pressure uses γ = 5/3 and a mean particle mass of 0.61 proton masses. A pressure floor G (4h)² ρ² / (2π) limits unresolved collapse. The explicit gas update omits smoothing-length derivative corrections and does not conserve total energy exactly.
+
+**Radiation.** Use 21 log-spaced samples from the solar abundance Λhd column of [Schure et al. (2009), table 2](https://arxiv.org/pdf/0909.5204) from 10⁴ through 10⁸ K. Integrate the interpolated power laws at fixed density over each substep, using the last slope above the tabulated range. Cooling stops at 10,000 K. Cloud chemistry, cold molecular gas and metallicity evolution lie below this model's scope.
+
+**Births and feedback.** A parcel above roughly 10 hydrogen nuclei/cm³ at T ≤ 20,000 K and with stored feedback energy below 0.002 (kpc/Myr)² accumulates a hazard of 1% per local free-fall time. Once it crosses an exponential threshold drawn with seed 1707, the entire parcel becomes a collisionless stellar population at unchanged mass and velocity. For a discussion of the sensitivity of merger simulations to feedback see [Cox et al.](https://arxiv.org/abs/astro-ph/0503201).
+
+At 8 Myr after conversion each population has a nominal [supernova budget](https://academic.oup.com/mnras/article/512/1/199/6539346) of 10⁴⁹ erg per solar mass. Gas within three softening lengths shares 10% of this in a pressure reservoir with a 12 Myr decay time. In `--thermal`, use seed 1708 to deposit a further 40% in expectation through individual heating events of ΔT = 10⁷⋅⁵ K. Choose a recipient by kernel weight. Count missed injections if there is no gas nearby. This hybrid uses the stochastic heating idea of [Dalla Vecchia & Schaye (2012)](https://arxiv.org/abs/1203.5667). Delay, coupling fractions, numerical floors and thresholds are experiment choices. The pressure reservoir is phenomenological. Individual stellar explosions and returned gas mass are unresolved.
+
+**Dust and optics.** [Dust growth and destruction](https://arxiv.org/abs/1609.07547) motivate a bounded abundance variable carried by each gas parcel. The rate of growth toward the initial abundance is min(1, nH/100 cm⁻³) / 20 Myr. Feedback pressure, viscous dissipation and heat above a million K erode it. [deep_film.py](deep_film.py) accumulates projected Gaussian columns on a 960 × 540 × 128 grid. At fixed image position, height above the orbital plane increases toward this camera. Integrate from the near side to each source and apply the [wavelength-dependent attenuation](starburst.md#physical-assumptions) of the previous study. Blue light fades on a 46 Myr timescale and pink emission on a 6 Myr timescale. The camera, field stars, luminosity weights, colours, glow and exposure are synthetic. No grain size distribution, scattering, infrared re-emission or spectral synthesis is solved.

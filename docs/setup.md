@@ -18,6 +18,7 @@ From left to right, the blue, orange and white spheres represent Earth, Mars and
 | Run live lunar physics | `.\launch.cmd Moon` or `.\launch.cmd`, then press Play |
 | Simulate and render the [P07 galaxy collision](../experiments/particle-dynamics/P07-galaxy-collision/README.md) with CUDA and FFmpeg | `.\launch.cmd Galaxy` |
 | Run the [gas-rich encounter and comparison](../experiments/particle-dynamics/P07-galaxy-collision/starburst.md) with CUDA and FFmpeg including drawtext | `.\launch.cmd Galaxy gas` |
+| Run the [high-resolution gas encounter](../experiments/particle-dynamics/P07-galaxy-collision/deep.md) with CUDA, FFmpeg and 90 GB of free space | [Serial run, restart and rendering commands](../experiments/particle-dynamics/P07-galaxy-collision/deep.md#reproduce-the-experiment) |
 | Drive the [P10 rover](../experiments/surface-exploration/P10-lunar-rover/README.md) | `.\launch.cmd Rover` |
 | Test rover physics without a window | `.\launch.cmd Rover --check` |
 | Run the [P10-SR arm demonstration](../experiments/surface-exploration/P10-lunar-rover/sample-return.md) | `.\launch.cmd SR` |

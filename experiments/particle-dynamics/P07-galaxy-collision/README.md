@@ -6,7 +6,7 @@
 
 ## Watch the encounter
 
-[Collisionless baseline](#collisionless-baseline) · [Gas and star formation](#gas-and-star-formation) · [Four-panel comparison](#four-panel-comparison) · [Omniverse stack](#omniverse-stack)
+[Collisionless baseline](#collisionless-baseline) · [Gas and star formation](#gas-and-star-formation) · [Four-panel comparison](#four-panel-comparison) · [Larger simulation in progress](#high-resolution-galaxy-merger) · [Omniverse stack](#omniverse-stack)
 
 ### Collisionless baseline
 
@@ -24,6 +24,8 @@ Compare the same 1.2 billion years with gas in both disks. At **00:10.7** a dust
 
 [Original MP4 · 1080p · 40 s](https://github.com/mchoi8739/Astroverse/releases/download/p07-galaxy-collision/P07-Starburst.mp4) · [Gas model and data](starburst.md#run-and-verify) · Local file `out/galaxy/starburst/P07-Starburst.mp4`
 
+**Completed.** This film already includes gas collisions, star formation and dust obscuration. [See what changes in the larger simulation](#high-resolution-galaxy-merger).
+
 ### Four-panel comparison
 
 https://github.com/user-attachments/assets/38041179-8ca0-4a14-92f2-f6dcbbf86404
@@ -31,6 +33,27 @@ https://github.com/user-attachments/assets/38041179-8ca0-4a14-92f2-f6dcbbf86404
 At **00:02.4**, compare the top row with and without dust. At **00:14.7**, look for the young stars in blue at lower right and see how much of the central burst the dust hides. This close-up covers 250–849 Myr.
 
 [Original MP4 · 1080p · 20 s](https://github.com/mchoi8739/Astroverse/releases/download/p07-galaxy-collision/P07-Layers.mp4) · [Read the panels](starburst.md#watch-the-two-films) · Local file `out/galaxy/starburst/P07-Layers.mp4`
+
+### High-resolution galaxy merger
+
+**In progress on one GeForce RTX 5070 Ti.** We are following the same pair of galaxies over 1.2 billion years with about 213 times as many gravitating particles. The new model lets young stars heat the gas around them. That gas must cool again before it can form more stars.
+
+| What changes | [Gas and star formation](starburst.md) · completed | [High-resolution run](deep.md) · in progress |
+| --- | --- | --- |
+| Gravitating particles | 49,152 | 10,485,760 |
+| Initial gas parcels | 16,384 | 1,048,576 |
+| Mass per gas parcel | 976,563 solar masses | 15,259 solar masses, 1/64 as much |
+| Gravity | Direct summation with 360 pc softening | GPU octree with 60 pc softening, checked against direct sums |
+| Gas smoothing length | Fixed at 420 pc | Adapts to density from 30 to 240 pc |
+| Gas temperature | Approximately constant | Shocks heat the gas and radiation cools it |
+| Star formation | Depends on gas density and free-fall time | Also requires cool gas and low feedback pressure |
+| After stars form | New stellar populations interact through gravity | After 8 million years, supernova feedback adds pressure and heat to nearby gas |
+| Dust | Fixed abundance per unit of gas | Grows in dense gas and breaks down in shocks and hot gas |
+| Video | 1080p, available above | Two 4K films planned |
+
+**Early result.** The first close pass occurred at 327 million years in the larger run, compared with 322 million years in the published run. Both simulations represent groups of stars. Individual stars, cold molecular clouds and individual supernova remnants remain unresolved.
+
+The [run and data guide](deep.md#reproduce-the-experiment) explains how to generate and open the planned local films in `out/galaxy/deep/full-pair-thermal/`. The wide view will be `P07-Deep-4K.mp4`. The close-up, `P07-Deep-Layers.mp4`, will show starlight, dust, gas and young stars side by side.
 
 ## Omniverse stack
 
@@ -43,6 +66,8 @@ At **00:02.4**, compare the top row with and without dust. At **00:14.7**, look 
 | Synthetic images | [Image kernels](film.py) project the tracers, blur the light and map it to display colours. The [dust pass](dust.py) estimates how much light foreground gas absorbs. |
 
 NumPy stores the trajectory arrays and assembles the [four-panel comparison](gas_comparison.py). FFmpeg encodes the frames as H.264 video.
+
+The larger run uses the same Warp and CUDA stack with a new [gravity tree](tree.py) and [gas solver](plasma.py). The [4K renderer](deep_film.py) has produced a pilot preview. The [close-up renderer](deep_layers.py) awaits verification on the full run.
 
 ## Reproduce the film
 
