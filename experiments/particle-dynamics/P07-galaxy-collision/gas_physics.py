@@ -2,7 +2,7 @@
 import numpy as np
 import warp as wp
 
-from dynamics import CASES, DT, EPS, G, MD, ND, RD, Solver, advance, initial
+from dynamics import CASES, COMPONENTS, DT, EPS, G, MD, ND, RD, Solver, advance, galaxy, initial
 from tracers import LIVE
 
 NG = 8192
@@ -20,11 +20,17 @@ VEC = wp.array(dtype=wp.vec3)
 SCALAR = wp.array(dtype=float)
 
 
-def setup(single=None, samples=0, *, factor=1, gas_count=NG):
-    """Replace one fifth of each disk with a thin, nearly circular gas disk."""
+def setup(single=None, samples=0, *, factor=1, gas_count=NG,
+          components=COMPONENTS, fraction=FRACTION):
+    """Replace part of each disk with a thin, nearly circular gas disk."""
     sides = 2 if single is None else 1
     # Sample the gas separately from the massive stellar particles.
-    p, v, m = initial(CASES[0], single, factor=factor, tracers=gas_count)
+    if components!=COMPONENTS or fraction!=FRACTION:
+        if single is None or samples:
+            raise ValueError("Custom disks are initialized separately")
+        p, v, m = galaxy(CASES[0],single,factor,gas_count,components)
+    else:
+        p, v, m = initial(CASES[0], single, factor=factor, tracers=gas_count)
     live, disk = LIVE*factor, ND*factor
     gas_x, gas_v = [], []
     for a, b, w in zip(np.split(p, sides), np.split(v, sides), np.split(m, sides)):
@@ -45,9 +51,9 @@ def setup(single=None, samples=0, *, factor=1, gas_count=NG):
         # Match the removed stellar mass's centre and net momentum exactly.
         gas_x.append(x-x.mean(0)+a[:disk].mean(0))
         gas_v.append(u-u.mean(0)+b[:disk].mean(0))
-        w[:disk] *= 1-FRACTION
+        w[:disk] *= 1-fraction
     state = (np.vstack([*gas_x,p[m>0]]), np.vstack([*gas_v,v[m>0]]),
-             np.r_[np.full(sides*gas_count, MD*FRACTION/gas_count),m[m>0]])
+             np.r_[np.full(sides*gas_count, components[0]*fraction/gas_count),m[m>0]])
     if not samples:
         return state
     if factor!=1 or gas_count!=NG:

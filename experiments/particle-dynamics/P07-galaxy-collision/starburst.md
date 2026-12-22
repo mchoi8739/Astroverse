@@ -13,7 +13,7 @@ Play the [gas encounter](README.md#gas-and-star-formation) and the [four-panel c
 
 ## Run and verify
 
-All three [P07 production models](README.md#omniverse-stack) use one GeForce RTX 5070 Ti. For this run [starburst.py](starburst.py) selects `cuda:0` for the physics, tracer paths and image kernels. The four-panel film reprojects the same saved gas encounter. NumPy prepares the inputs and assembles the panels on the CPU. FFmpeg uses libx264 for CPU encoding. See the [recorded device checks](../../../docs/log/2026-12-21.md#p07-single-gpu-execution-and-physical-limits).
+All four [P07 experiments](README.md#omniverse-stack) use one GeForce RTX 5070 Ti. For this run [starburst.py](starburst.py) selects `cuda:0` for the physics, tracer paths and image kernels. The four-panel film reprojects the same saved gas encounter. NumPy prepares the inputs and assembles the panels on the CPU. FFmpeg uses libx264 for CPU encoding. See the [recorded device checks](../../../docs/log/2026-12-21.md#p07-single-gpu-execution-and-physical-limits).
 
 Use the [baseline environment](README.md#reproduce-the-film) with CUDA and FFmpeg with libx264 and drawtext. The comparison uses the Windows Segoe UI Bold font. Reserve about 6 GB of additional space. The baseline data is independent. From the checkout root run
 

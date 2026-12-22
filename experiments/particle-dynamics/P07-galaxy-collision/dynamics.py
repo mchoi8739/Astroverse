@@ -12,6 +12,7 @@ OUTER = 84.
 RD, ZD = 3.6, 0.42
 ND, NB, NH = 5120, 1024, 10240
 MD, MB, MH = 4e10, 1e10, 2e11
+COMPONENTS = MD, MB, MH
 BULGE = (0.9, 9.)
 SEED = 712
 
@@ -38,13 +39,14 @@ def enclosed(r, scale, edge):
     return np.minimum(1., (r / (r + scale) * (1 + scale / edge))**2)
 
 
-def mass_inside(r, halo):
+def mass_inside(r, halo, components=COMPONENTS):
+    md,mb,mh = components
     disk = 1 - np.exp(-r/RD) * (1 + r/RD)
-    return (MH * enclosed(r, halo, 75.) + MB * enclosed(r, *BULGE)
-            + MD * np.minimum(disk / (1 - 6*np.exp(-5)), 1.))
+    return (mh * enclosed(r, halo, 75.) + mb * enclosed(r, *BULGE)
+            + md * np.minimum(disk / (1 - 6*np.exp(-5)), 1.))
 
 
-def sphere(rng, n, scale, edge, halo):
+def sphere(rng, n, scale, edge, halo, components=COMPONENTS):
     """Truncated Hernquist sampling and isotropic Jeans second moment."""
     u = np.sqrt(rng.random(n)) * edge / (edge + scale)
     r = scale * u / (1 - u)
@@ -52,14 +54,15 @@ def sphere(rng, n, scale, edge, halo):
     xyz *= (r / norm(xyz))[:, None]
     grid = np.geomspace(1e-5, edge, 4096)
     rho = 1 / (grid * (grid + scale)**3)
-    f = rho * G * mass_inside(grid, halo) / grid**2
+    f = rho * G * mass_inside(grid, halo, components) / grid**2
     bins = (f[:-1] + f[1:]) * np.diff(grid) / 2
     sigma2 = np.r_[np.cumsum(bins[::-1])[::-1], 0.] / rho
     vel = rng.normal(size=xyz.shape) * np.sqrt(np.interp(r, grid, sigma2))[:, None]
     return xyz, vel
 
 
-def disk(rng, n, halo):
+def disk(rng, n, halo, components=COMPONENTS):
+    md,mb,mh = components
     r = rng.gamma(2., RD, n)
     while np.any(mask := r > 5*RD):
         r[mask] = rng.gamma(2., RD, mask.sum())
@@ -76,9 +79,9 @@ def disk(rng, n, halo):
         d2 = q*q + rings[:, None]**2 - 2*q*x + EPS**2 + ZD**2
         return np.average(((q-x) / d2**1.5).mean(1), weights=weights)
     acc = np.interp(r, grid, [radial(q) for q in grid])
-    sph = MH * enclosed(r, halo, 75.) + MB * enclosed(r, *BULGE)
-    vc2 = G * (MD * r * acc + sph * r**2 / (r**2 + EPS**2)**1.5)
-    sigma_z = np.sqrt(G * MD * ZD / (2*RD**2) * np.exp(-r/RD))
+    sph = mh * enclosed(r, halo, 75.) + mb * enclosed(r, *BULGE)
+    vc2 = G * (md * r * acc + sph * r**2 / (r**2 + EPS**2)**1.5)
+    sigma_z = np.sqrt(G * md * ZD / (2*RD**2) * np.exp(-r/RD))
     sigma_r = np.minimum(1.8*sigma_z, 0.4*np.sqrt(vc2))
     vr = rng.normal(size=n) * sigma_r
     stream = np.sqrt(np.maximum(0., vc2 + sigma_r**2 * (0.5 - 2*r/RD)))
@@ -87,14 +90,15 @@ def disk(rng, n, halo):
     return np.c_[r*c, r*s, z], np.c_[vr*c-vt*s, vr*s+vt*c, vz]
 
 
-def galaxy(case, second, factor=1, tracers=0):
+def galaxy(case, second, factor=1, tracers=0, components=COMPONENTS):
+    md,mb,mh = components
     rng = np.random.default_rng(SEED + second)
-    parts = [disk(rng, ND*factor, case.halo),
-             sphere(rng, NB*factor, *BULGE, case.halo),
-             sphere(rng, NH*factor, case.halo, 75., case.halo)]
+    parts = [disk(rng, ND*factor, case.halo, components),
+             sphere(rng, NB*factor, *BULGE, case.halo, components),
+             sphere(rng, NH*factor, case.halo, 75., case.halo, components)]
     if tracers:
-        parts.append(disk(np.random.default_rng(SEED+100+second), tracers, case.halo))
-    mass = np.repeat([MD/ND/factor, MB/NB/factor, MH/NH/factor, 0.],
+        parts.append(disk(np.random.default_rng(SEED+100+second), tracers, case.halo, components))
+    mass = np.repeat([md/ND/factor, mb/NB/factor, mh/NH/factor, 0.],
                      [ND*factor, NB*factor, NH*factor, tracers])
     tilt = np.radians(case.tilt if second else 0)
     c, s = np.cos(tilt), np.sin(tilt)

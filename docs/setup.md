@@ -63,7 +63,7 @@ These are the hardware paths used for the recorded experiments. The serial launc
 | Project | Physics | Rendering and playback |
 | --- | --- | --- |
 | [P01 orbits](../experiments/orbital-mechanics/P01-solar-system/README.md#omniverse-stack) | NumPy on the CPU, double precision | HTML playback and OpenUSD export |
-| [P07 galaxy encounters](../experiments/particle-dynamics/P07-galaxy-collision/README.md#omniverse-stack) | All three production models use Warp on one GeForce RTX 5070 Ti at `cuda:0`. The baseline and original gas pair use direct gravity. The larger pair uses a GPU octree. | Warp projects the light on the same GPU. FFmpeg encodes the videos on the CPU. |
+| [P07 galaxy encounters](../experiments/particle-dynamics/P07-galaxy-collision/README.md#omniverse-stack) | All four production models use Warp on one GeForce RTX 5070 Ti at `cuda:0`. The baseline and original gas pair use direct gravity. Both high-resolution pairs use a GPU octree. | Warp projects the light on the same GPU. FFmpeg encodes the videos on the CPU. |
 | [P10 lunar rover](../experiments/surface-exploration/P10-lunar-rover/README.md#omniverse-stack) | CPU PhysX for the rover, arm and sample contacts. Separate fine-grain and arm feedback experiments use Warp on CUDA. | Isaac Sim and Kit use RTX for the recorded views. |
 
 ### Run the P10-SR mission

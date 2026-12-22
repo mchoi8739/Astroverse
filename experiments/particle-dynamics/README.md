@@ -13,4 +13,4 @@ Compare particle models across scales, from collisions to galaxies.
 
 ## Tools
 
-[P07](P07-galaxy-collision/README.md#omniverse-stack) uses NVIDIA Warp on one GeForce RTX 5070 Ti for the collisionless baseline, the original gas encounter and the larger merger. NumPy handles host data and FFmpeg encodes the films. The other project guides describe proposed tools, including OpenUSD, and their verification plans.
+[P07](P07-galaxy-collision/README.md#omniverse-stack) uses NVIDIA Warp on one GeForce RTX 5070 Ti for the collisionless baseline, the original gas encounter, the high-resolution merger and the [unequal encounter after isolation](P07-galaxy-collision/settled.md). NumPy handles host data and FFmpeg encodes the films. The other project guides describe proposed tools, including OpenUSD, and their verification plans.

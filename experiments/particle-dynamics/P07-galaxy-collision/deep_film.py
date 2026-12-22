@@ -8,7 +8,8 @@ import numpy as np
 import warp as wp
 
 from deep import SIZES
-from dynamics import ND, NB, DURATION, norm
+from deep_audit import gas_counts
+from dynamics import MD, ND, NB, DURATION, norm
 from dust import KAPPA
 from film import camera, background, encoder, RGB
 from tree import V, F, P
@@ -129,20 +130,31 @@ def expose(sharp: RGB,fine: RGB,soft: RGB,glow: RGB,sky: RGB,
         output[y,x,c] = wp.uint8(255.*wp.pow(val/(1.+val),.53)+.5)
 
 
-def luminous(folder,factor):
+def luminous(folder,factor,companion=None,single=None,epoch=0):
+    """Give each old stellar ID the same colour in isolation and after placement."""
     rng = np.random.default_rng(10102)
     n = ND*factor
     b = NB*factor
     pair = []
-    with np.load(folder/"frames"/"0000.npz") as initial:
-        for side in range(2):
-            p = initial[f"stellar{side}"]
-            center = np.median(p[n:],axis=0)
-            r = norm(p[:n]-center)
-            blue = np.clip((r-1.)/8+rng.normal(0,.25,n),0.,1.)[:,None]
-            brightness = np.minimum(rng.lognormal(-.84,1.3,n),45.)[:,None]
-            disk = ((1.-blue)*[1.7,.78,.28]+blue*[.24,.50,1.28])*brightness
-            pair.append(np.vstack((disk*(.8*131072/n),np.tile([6.,3.3,1.65],(b,1))/factor)))
+    for side in range(2):
+        # Advance both random streams even if the other disk is off screen.
+        scatter = rng.normal(0,.25,n)
+        brightness = np.minimum(rng.lognormal(-.84,1.3,n),45.)[:,None]
+        if single is not None and single!=side:
+            continue
+        source = folder.parent/f"disk-{side}" if epoch else folder
+        key = "stellar0" if epoch or single is not None else f"stellar{side}"
+        with np.load(source/"frames"/"0000.npz") as initial:
+            p = initial[key]
+        center = np.median(p[n:],axis=0)
+        model = companion if side==1 and companion else {}
+        old = (model.get("disk_msun",MD)-model.get("gas_mass_msun",.2*MD))/MD
+        bulge = model.get("bulge_msun",1.e10)/1.e10
+        r = norm(p[:n]-center)/model.get("length_ratio",1.)
+        blue = np.clip((r-1.)/8+scatter,0.,1.)[:,None]
+        disk = ((1.-blue)*[1.7,.78,.28]+blue*[.24,.50,1.28])*brightness
+        pair.append(np.vstack((disk*(old*131072/n),
+                               np.tile([6.,3.3,1.65],(b,1))*bulge/factor)))
     return np.vstack(pair).astype("f")
 
 
@@ -150,26 +162,40 @@ class Camera:
     def __init__(self,folder,birth=None):
         self.folder = folder
         cfg = json.loads((folder/"config.json").read_text())
+        self.epoch = cfg.get("epoch_myr",0)
+        single = cfg["single"]
+        self.sides = 2 if single is None else 1
+        self.companion = cfg.get("companion",{})
         factor,ng,_ = cfg["model"]
         if birth is None:
             birth = np.load(folder/"birth.npy")
         self.born = wp.array(birth,dtype=float,device=DEVICE)
-        self.xyz = wp.empty(2*(ng+(ND+NB)*factor),dtype=wp.vec3,device=DEVICE)
-        self.c = wp.empty(2*ng,dtype=wp.vec4,device=DEVICE)
+        if birth.size!=sum(gas_counts(cfg)):
+            raise ValueError("Gas population does not match the archive")
+        self.xyz = wp.empty(birth.size+self.sides*(ND+NB)*factor,dtype=wp.vec3,device=DEVICE)
+        self.c = wp.empty(birth.size,dtype=wp.vec4,device=DEVICE)
         self.dust = wp.empty((NZ,NY,NX),dtype=float,device=DEVICE)
-        self.colors = wp.array(luminous(folder,factor),dtype=wp.vec3,device=DEVICE)
+        colors = luminous(folder,factor,self.companion,single,self.epoch)
+        self.colors = wp.array(colors,dtype=wp.vec3,device=DEVICE)
         self.layers = [wp.empty((HEIGHT,WIDTH),dtype=wp.vec3,device=DEVICE) for _ in range(5)]
         sky = background(np.random.default_rng(730))
         self.sky = wp.array(sky.repeat(2,0).repeat(2,1),dtype=wp.vec3,device=DEVICE)
         self.frame = wp.empty((HEIGHT,WIDTH,3),dtype=wp.uint8,device=DEVICE)
         self.mass = 8.e9/ng
 
-    def capture(self,t,zoom=1.):
-        width,r,u = camera(t)
-        scale = WIDTH*zoom/width
+    def load(self,t):
         with np.load(self.folder/"frames"/f"{t:04d}.npz") as data:
-            self.xyz.assign(np.vstack([data["gas"],data["stellar0"],data["stellar1"]]))
+            stars = [data[f"stellar{i}"] for i in range(self.sides)]
+            self.xyz.assign(np.vstack([data["gas"],*stars]))
             self.c.assign(data["fields"].astype("f"))
+
+    def capture(self,t,zoom=1.):
+        self.load(t)
+        width,r,u = camera(t)
+        return self.draw(t+self.epoch,width/zoom,r,u)
+
+    def draw(self,t,width,r,u):
+        scale = WIDTH/width
         self.dust.zero_()
         basis = wp.vec3(*r),wp.vec3(*u)
         wp.launch(clouds,len(self.born),[self.xyz,self.c,self.born,float(t),*basis,

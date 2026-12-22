@@ -8,6 +8,7 @@ import warp as wp
 from dynamics import G, advance
 from gas_physics import setup
 from plasma import Plasma, KELVIN
+from tracers import LIVE
 from tree_bench import DEVICE, ROOT, Tree, check
 
 # Massive collisionless multiplier, gas parcels per disk, softening in kpc.
@@ -18,21 +19,25 @@ THETA = .55
 
 
 class System:
-    def __init__(self,size,single=None,eff=.10,thermal=0.,theta=THETA,compatible=True):
+    def __init__(self,size,single=None,eff=.10,thermal=0.,theta=THETA,compatible=True,
+                 initialize=None):
         self.theta = theta
         factor,ng,self.eps = SIZES[size]
         self.factor = factor
-        p,v,self.mass = setup(single,factor=factor,gas_count=ng)
+        build = setup if initialize is None else initialize
+        p,v,self.mass = build(single,factor=factor,gas_count=ng)
         n = self.n = len(p)
-        self.ng = ng if single is not None else 2*ng
+        self.ng = n-(1 if single is not None else 2)*LIVE*factor
+        if not np.all(self.mass[:self.ng]==self.mass[0]):
+            raise ValueError("The gas solver requires equal parcel masses")
         self.p,self.v = (wp.array(a,dtype=wp.vec3,device=DEVICE) for a in (p,v))
         self.gm = wp.array(self.mass*G,dtype=float,device=DEVICE)
         self.a = wp.empty_like(self.p)
         self.tree = Tree(n,DEVICE)
-        clocks = np.random.default_rng(1707).exponential(size=2*ng)
+        offset = ng if single==1 else 0
+        clocks = np.random.default_rng(1707).exponential(size=offset+self.ng)
         self.gas = Plasma(self.p[:self.ng],self.v[:self.ng],self.mass[0],self.eps,
-                          clocks[-ng:] if single==1 else clocks[:self.ng],eff,thermal,single==1,
-                          compatible)
+                          clocks[offset:],eff,thermal,single==1,compatible,random_offset=offset)
         self.gas.density(6)
         self.gravity()
 

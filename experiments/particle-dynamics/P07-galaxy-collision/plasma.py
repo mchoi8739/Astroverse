@@ -213,7 +213,8 @@ def formation(rho: F, u: F, feedback: F, born: F, clock: F, t: float, dt: float)
 
 
 class Plasma:
-    def __init__(self,x,v,mass,eps,clocks,eff=0.1,thermal=0.,second=False,compatible=True):
+    def __init__(self,x,v,mass,eps,clocks,eff=0.1,thermal=0.,second=False,compatible=True,
+                 random_offset=None):
         self.device,self.n,self.x,self.v = x.device,len(x),x,v
         self.compatible = compatible
         self.mass,self.eps,self.eff = mass,eps,eff
@@ -227,8 +228,9 @@ class Plasma:
         self.born,self.clock = full(-1),wp.array(clocks,dtype=float,device=self.device)
         self.feedback,self.events,self.shock,self.cooled = [full(0) for _ in range(4)]
         self.heated = full(0)
-        self.random = wp.array(np.random.default_rng(1708).random((self.n*2,2))[
-            self.n if second else 0:2*self.n if second else self.n].T.copy().reshape(-1),
+        offset = (self.n if second else 0) if random_offset is None else random_offset
+        self.random = wp.array(np.random.default_rng(1708).random((offset+self.n,2))[
+            offset:].T.copy().reshape(-1),
             dtype=float,device=self.device)
         self.u,self.dust,self.h,self.rho = full(U0),full(1.),full(1.6*eps),full(0)
         self.pr,self.sound,self.du,self.viscous = [full(0) for _ in range(4)]

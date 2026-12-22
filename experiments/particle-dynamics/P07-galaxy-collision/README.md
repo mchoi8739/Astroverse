@@ -6,9 +6,57 @@
 
 ## Watch the encounter
 
-All three P07 models use **one GeForce RTX 5070 Ti** for their particle calculations. The [two 4K films](#high-resolution-galaxy-merger) follow the 10.5-million-particle merger. The three earlier films cover the collisionless and lower-resolution gas models. [See the hardware and code for each run](#omniverse-stack).
+All four experiments use **one GeForce RTX 5070 Ti**. Start with the unequal encounter below. Compare it with the [collisionless baseline](#collisionless-baseline), the [first gas model](#gas-and-star-formation) and the [equal-mass high-resolution merger](#high-resolution-galaxy-merger).
 
-[4K merger and close-up](#high-resolution-galaxy-merger) · [Collisionless baseline](#collisionless-baseline) · [Gas and star formation](#gas-and-star-formation) · [Four-panel comparison](#four-panel-comparison) · [Omniverse stack](#omniverse-stack)
+[Physics by experiment](#physics-by-experiment) · [Hardware and code](#omniverse-stack) · [Measurements and figures](https://github.com/mchoi8739/Astroverse/releases/download/p07-galaxy-collision/P07-Settled-Data.zip)
+
+### Evolving two disks before the encounter
+
+What grows in a rotating disk before a companion can disturb it? Each galaxy evolves alone for 500 million years. We then place the two saved systems 84 kpc apart and follow another 1.2 billion years. B has 70% of A’s total mass, 80% of its scale lengths and 5 billion solar masses of gas compared with A’s 8 billion. We tilt B by 25° at placement.
+
+#### From isolation to merger
+
+https://github.com/user-attachments/assets/59231a70-4ebe-43b4-ace1-a5bc7d3fa329
+
+At **00:16.7** the clock switches from independent evolution to time since placement. The camera widens during the last 80 Myr of isolation. The apparent distance between the disks in that opening sequence is for display only. At **00:31** follow the bridge and the two curved tidal tails.
+
+[Original MP4 · 4K · 56.7 s](https://github.com/mchoi8739/Astroverse/releases/download/p07-galaxy-collision/P07-Settled-4K.mp4) · [Frame at 31 s](https://github.com/mchoi8739/Astroverse/releases/download/p07-galaxy-collision/P07-Passage-430.png) · [Initial conditions](settled.md#experiment-design)
+
+#### Dust, gas and young stars
+
+https://github.com/user-attachments/assets/9abf3c8e-646b-4914-85a4-dc86f50f46d4
+
+The upper panels compare starlight through dust with the integrated dust optical depth. At lower left, orange shows gas dissipation and blue traces gas above 100,000 K. At lower right, stars younger than 50 Myr follow the bridge. At **00:18.6** compare the dust spiral with the young stars.
+
+[Original MP4 · 4K · 20 s](https://github.com/mchoi8739/Astroverse/releases/download/p07-galaxy-collision/P07-Settled-Layers-Diffuse.mp4) · [Same frames with native gas smoothing](https://github.com/mchoi8739/Astroverse/releases/download/p07-galaxy-collision/P07-Settled-Layers.mp4) · [Compare the gas maps](https://github.com/mchoi8739/Astroverse/releases/download/p07-galaxy-collision/adaptive-check.png) · [Colour and smoothing choices](settled.md#temperature-and-resolution)
+
+| Milestone | Wide film | Four panels |
+| --- | ---: | ---: |
+| First passage at 9.35 kpc | 00:28.4 | 00:03.4 |
+| Second passage at 2.09 kpc | 00:40.3 | 00:15.3 |
+| Peak 20 Myr star formation window | 00:42.9–00:43.6 | 00:17.9–00:18.6 |
+
+Over 1.2 billion years after placement, **both galaxies together** converted 6.413 billion solar masses of gas into 420,275 stellar populations. The average rate was 5.34 solar masses per year. The peak 20 Myr average was 25.11. The model cannot resolve individual stars or determine whether a black hole formed. [Mass accounting and central resolution](settled.md#what-the-new-stellar-mass-represents)
+
+#### Galaxy A in isolation
+
+https://github.com/user-attachments/assets/ea56749b-0960-4eb5-8e38-d4c3faa11305
+
+At **00:05** look for curved dust features around the bright centre. The two individual films use the same face-on view, exposure and 5 kpc scale bar.
+
+[Original MP4 · 4K · 16.7 s](https://github.com/mchoi8739/Astroverse/releases/download/p07-galaxy-collision/P07-Isolation-A-4K.mp4) · [Gas and stellar density through 500 Myr](https://github.com/mchoi8739/Astroverse/releases/download/p07-galaxy-collision/P07-Isolation-Structure.png)
+
+#### Galaxy B in isolation
+
+https://github.com/user-attachments/assets/11610973-6542-421a-93b6-b8b39f5823c0
+
+Watch the smaller disk before the tilt. Both outer stellar disks stay nearly circular during preparation. By 250 Myr after placement each has a strong twofold distortion, well before the first close pass.
+
+[Original MP4 · 4K · 16.7 s](https://github.com/mchoi8739/Astroverse/releases/download/p07-galaxy-collision/P07-Isolation-B-4K.mp4) · [Outer disks across six cases](https://github.com/mchoi8739/Astroverse/releases/download/p07-galaxy-collision/P07-Outer-Disks.png) · [How we measured the arms](settled.md#why-are-the-outer-arms-fainter-in-isolation)
+
+The four players use 720p previews. The [data package](https://github.com/mchoi8739/Astroverse/releases/download/p07-galaxy-collision/P07-Settled-Data.zip) includes time series, birth times, disk modes, mass profiles, numerical checks and figures. Full particle snapshots and restart states stay local under `out/galaxy/deep/settled-full-500-1200/`. [Reproduce the run and open the original films](settled.md#reproduce-or-resume)
+
+## Earlier encounters
 
 ### Collisionless baseline
 
@@ -60,7 +108,7 @@ Watch the folded gas interface at **00:00.6–00:01.7**. The shared bar spans 5 
 | **Lower left** | **Lower right** |
 | Orange shows recent viscous dissipation. Blue marks gas above 100,000 K. | Stars younger than 50 Myr. The youngest populations appear pink. |
 
-[Original MP4 · 4K · 20 s](https://github.com/mchoi8739/Astroverse/releases/download/p07-galaxy-collision/P07-Deep-Layers.mp4) · [Read the maps](deep.md#reading-the-dust-and-gas-maps) · [Gas interface at 268 Myr](https://github.com/mchoi8739/Astroverse/releases/download/p07-galaxy-collision/interface-268.png) · [Pilot comparison](https://github.com/mchoi8739/Astroverse/releases/download/p07-galaxy-collision/interface-pilot.png)
+[Original MP4 · 4K · 20 s](https://github.com/mchoi8739/Astroverse/releases/download/p07-galaxy-collision/P07-Deep-Layers.mp4) · [Read the maps](deep.md#reading-the-dust-and-gas-maps) · [Gas interface at 268 Myr](https://github.com/mchoi8739/Astroverse/releases/download/p07-galaxy-collision/interface-268.png) · [Pilot comparison](https://github.com/mchoi8739/Astroverse/releases/download/p07-galaxy-collision/interface-pilot.png) · [Diffuse hot gas version](https://github.com/mchoi8739/Astroverse/releases/download/p07-galaxy-collision/P07-Deep-Layers-Diffuse.mp4)
 
 Both players use 720p previews. [Render and open the 4K originals](deep.md#render-from-a-completed-run) at `out/galaxy/deep/full-pair-thermal/P07-Deep-4K.mp4` and `P07-Deep-Layers.mp4`.
 
@@ -88,6 +136,21 @@ The 1.2 billion year run converted 495,700 gas parcels into stellar populations 
 
 The first close pass occurred at 327 million years in the larger run, compared with 322 million years in the published gas run. Both simulations represent groups of stars. Individual stars, cold molecular clouds and individual supernova remnants remain unresolved. The camera, colour and luminosity weights are illustrative.
 
+## Physics by experiment
+
+All four experiments follow the mutual Newtonian gravity of live stellar disks, bulges and dark matter halos. Differential rotation, tidal bridges, tails and orbital decay emerge from the evolving forces. The integrators use softened gravity and kick–drift–kick steps. No spiral arms or merger time are prescribed.
+
+| Experiment | Gravity and orbit | Gas, stars and dust |
+| --- | --- | --- |
+| [Collisionless baseline](#model-and-sources) | Direct summation, 360 pc softening, 0.5 Myr steps. Six orbital and structural cases with isolated controls. | Existing stellar populations and passive light tracers. No gas, new stars or dust. |
+| [Gas and star formation](starburst.md#physical-assumptions) | Direct summation with the same softening. Four gas substeps per 0.5 Myr gravity step. | Nearly isothermal smoothed particle hydrodynamics (SPH), fixed 420 pc smoothing length, pressure floor, shock dissipation, density-dependent star formation and dust attenuation at fixed abundance. No supernova feedback. |
+| [High-resolution pair](deep.md#what-the-gpu-computes) | GPU octree, 60 pc softening, 0.125 Myr gravity steps. Equal disks interact from the start. | Adaptive SPH, thermal pressure, shocks, radiative cooling to 10,000 K, stochastic star formation, delayed pressure and thermal feedback, dust growth and destruction. |
+| [Unequal pair after isolation](settled.md#experiment-design) | Same high-resolution solver. Independently evolved disks retain their internal velocities, gas histories and stellar ages at launch. | Same high-resolution gas model. Equal parcel masses with different gas counts. Feedback events can cross the launch time. |
+
+**What the colours mean.** The gas dynamics evolve independently of the synthetic camera. The renderer estimates how foreground dust attenuates starlight. The orange and blue gas maps are visual diagnostics of dissipation and temperature. In the unequal encounter the blue channel uses extra smoothing for sparse gas. [Rendering choices](settled.md#temperature-and-resolution)
+
+**Limits and checks.** Cold molecular clouds, magnetic fields, black hole growth and active galactic nucleus feedback are absent. The three gas experiments convert whole parcels to populations of stars. Compare the [baseline checks](#measurement-and-checks), [first gas controls](starburst.md#results-and-limits), [high-resolution tests](deep.md#how-to-check-the-results) and [unequal pair audit](settled.md#encounter-results).
+
 ## Omniverse stack
 
 **NVIDIA Warp 1.20.1 on CUDA** runs the particle kernels on one GeForce RTX 5070 Ti (`cuda:0`, 16 GiB) in the [project Python environment](../../../requirements.txt). The P07 programs run independently of Isaac Sim, Kit, PhysX, USD and the Omniverse RTX renderer.
@@ -97,6 +160,7 @@ The first close pass occurred at 327 million years in the larger run, compared w
 | [Collisionless baseline](#collisionless-baseline) | 32,768 | [galaxy.py](galaxy.py) defaults to `cuda:0` for gravity, light tracers and rendering. [December 19 run](../../../docs/log/2026-12-19.md#p07-galaxy-collision-and-disk-inclination) |
 | [Gas and star formation](#gas-and-star-formation) | 49,152 | [starburst.py](starburst.py) uses `cuda:0` for the encounter, isolated controls, light tracers and both films. [Device logs](../../../docs/log/2026-12-21.md#p07-single-gpu-execution-and-physical-limits) |
 | [High-resolution galaxy merger](#high-resolution-galaxy-merger) | 10,485,760 | [tree_bench.py](tree_bench.py) defines the shared device for [gravity and gas](deep.py) and rendering. [Benchmark and run record](../../../docs/log/2026-12-21.md#p07-higher-resolution-galaxy-interaction-on-a-single-rtx-5070-ti) |
+| [Isolated preparation and encounter](settled.md) | 5,242,880 and 5,046,272 in isolation, then 10,289,152 | [settled.py](settled.py) runs the same Warp solver sequentially. NumPy assembles the two states on the CPU. [settled_film.py](settled_film.py) uses Warp projection and FFmpeg encoding. |
 
 | Stage | What runs in Warp |
 | --- | --- |

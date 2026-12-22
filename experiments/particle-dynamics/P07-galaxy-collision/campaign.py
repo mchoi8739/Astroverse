@@ -123,7 +123,8 @@ def record(s,folder,t,steps,wall,save):
     return row
 
 
-def trial(size,side=None,eff=.1,save=False,end=DURATION,half=False,thermal=0.):
+def trial(size,side=None,eff=.1,save=False,end=DURATION,half=False,thermal=0.,
+          *, sequence=None):
     base_dt,theta = (.125,.48) if size=="full" else (DT,THETA)
     dt = base_dt/2 if half else base_dt
     name = size+("-pair" if side is None else f"-iso{side}")
@@ -133,10 +134,15 @@ def trial(size,side=None,eff=.1,save=False,end=DURATION,half=False,thermal=0.):
         name += "-thermal"
     if half:
         name += "-half"
-    folder = ROOT/name
+    folder = ROOT/name if sequence is None else sequence.folder(side)
+    if sequence is not None:
+        name = folder.name
+    epoch = sequence.prep if sequence is not None and side is None else 0
     folder.mkdir(exist_ok=True,parents=True)
     config = dict(schema=SCHEMA,size=size,single=side,eff=eff,save=save,dt=dt,
                   theta=theta,model=list(SIZES[size]),end=end)
+    if sequence is not None:
+        config.update(sequence.metadata(side),epoch_myr=epoch)
     if thermal:
         config.update(thermal=thermal)
     # Preserve the pilot control series with its original explicit work update.
@@ -152,7 +158,10 @@ def trial(size,side=None,eff=.1,save=False,end=DURATION,half=False,thermal=0.):
     write_json(manifest,config)
     if save:
         (folder/"frames").mkdir(exist_ok=True)
-    s = System(size,side,eff,thermal,theta,compatible)
+    initialize = sequence.initialize if sequence is not None else None
+    s = System(size,side,eff,thermal,theta,compatible,initialize)
+    if sequence is not None and side is None:
+        sequence.place(s)
     print(name,"n",s.n,"gas",s.ng,"eps",s.eps,flush=True)
     c0,l0 = invariants(s)
     start = 0
@@ -169,14 +178,20 @@ def trial(size,side=None,eff=.1,save=False,end=DURATION,half=False,thermal=0.):
         if len(old)!=start+1:
             raise ValueError("Incomplete prior measurements")
         previous = float(old[-1]["seconds"])
-        with report.open("w",newline="") as f:
+        temporary = report.with_suffix(".part")
+        with temporary.open("w",newline="") as f:
             writer = csv.DictWriter(f,old[0].keys())
             writer.writeheader()
             writer.writerows(old)
+        os.replace(temporary,report)
+        # A pause or interruption can occur after the last checkpoint.
+        row = {k:float(v) for k,v in old[-1].items()}
         checks = [r for r in json.loads(log.read_text()) if r["myr"]<=start]
         print("Resuming",start,flush=True)
     if save:
-        required = (end-start)*(s.ng*20+2*(ND+NB)*s.factor*12)
+        required = (end-start+1)*(s.ng*20+(s.n-s.ng)//LIVE*(ND+NB)*12)
+        if sequence is not None:
+            required += (2+(end-start)//50)*(s.n*24+s.ng*4*len(FIELDS))
         if shutil.disk_usage(folder).free < required+8_000_000_000:
             raise OSError("Insufficient free storage for this run")
     t0 = time.perf_counter()
@@ -186,7 +201,7 @@ def trial(size,side=None,eff=.1,save=False,end=DURATION,half=False,thermal=0.):
             steps = 0
             if t:
                 for j in range(round(1./dt)):
-                    steps += s.step(t-1+j*dt,dt)
+                    steps += s.step(epoch+t-1+j*dt,dt)
             row = record(s,folder,t,steps,previous+time.perf_counter()-t0,save)
             if writer is None:
                 writer = csv.DictWriter(f,row.keys())
@@ -208,11 +223,15 @@ def trial(size,side=None,eff=.1,save=False,end=DURATION,half=False,thermal=0.):
                 checks.append(status)
                 write_json(log,checks)
                 print(status,flush=True)
-                if (t%50==0 and t>0) or t==end:
+                if (t%50==0 and (t>0 or sequence is not None)) or t==end:
                     checkpoint(s,source,t)
-                if (folder/"pause").exists():
+                    if sequence is not None:
+                        sequence.archive(folder,source,t)
+                if (folder/"pause").exists() or (sequence is not None and sequence.paused()):
                     checkpoint(s,source,t)
                     raise SystemExit("Paused after checkpoint")
+    if sequence is not None:
+        sequence.archive(folder,source,end)
     np.save(folder/"birth.npy",s.gas.born.numpy())
     write_json(folder/"complete.json",dict(config=config,final=row,checks=len(checks)))
 

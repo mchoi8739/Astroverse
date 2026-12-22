@@ -14,6 +14,14 @@ def require(condition, message):
         raise ValueError(message)
 
 
+def gas_counts(cfg):
+    """Gas populations in archive order, including IDs that later form stars."""
+    ng = cfg["model"][1]
+    secondary = cfg.get("companion",{}).get("gas_mass_msun",8.e9)
+    sizes = (ng,round(ng*secondary/8.e9))
+    return sizes if cfg["single"] is None else (sizes[cfg["single"]],)
+
+
 def audit(folder, scan=False):
     complete = json.loads((folder/"complete.json").read_text())
     cfg = complete["config"]
@@ -26,17 +34,19 @@ def audit(folder, scan=False):
                 f"Invalid column {key}")
     factor,ng,eps = cfg["model"]
     sides = 2 if cfg["single"] is None else 1
-    n = sides*ng
+    n = sum(gas_counts(cfg))
     mass = 8.e9/ng
     born = np.load(folder/"birth.npy")
-    require(born.shape==(n,) and np.all((born==-1)|((born>0)&(born<=end))), "Birth range")
+    epoch = cfg.get("epoch_myr",0)
+    absolute = series["myr"] + epoch
+    require(born.shape==(n,) and np.all((born==-1)|((born>0)&(born<=epoch+end))), "Birth range")
     times = np.sort(born[born>0])
-    formed = np.searchsorted(times,series["myr"],side="right")
+    formed = np.searchsorted(times,absolute,side="right")
     require(np.array_equal(formed,series["formed"]), "Formation history")
     require(np.all(formed+series["gas"]==n) and np.all(formed*mass==series["stars_msun"]),
             "Gas to star mass transfer")
     # Events fire at the beginning of a step. The final state ends before the next kick.
-    due = np.searchsorted(times,series["myr"]-8.,side="left")
+    due = np.searchsorted(times,absolute-8.,side="left")
     require(np.all(series["events"]+series["missed"]==due), "Delay accounting")
     require(np.all((series["dust"]>=0)&(series["dust"]<=1)), "Dust range")
     require(np.all(series["min_h"]>=.4999*eps) and np.all(series["mean_h"]<=4.001*eps),
@@ -74,6 +84,9 @@ def audit(folder, scan=False):
                   max_C=max(r["celsius"] for r in checks),max_W=max(r["watts"] for r in checks))
     if cfg.get("thermal"):
         result.update(heated=int(series["pulses"][-1]))
+    if epoch:
+        result.update(epoch_myr=epoch,already_formed=int(formed[0]),
+                      formed_during_pair_msun=float((formed[-1]-formed[0])*mass))
     if end>=20:
         sfr = (formed[20:]-formed[:-20])*mass/2.e7
         result.update(peak_20Myr_msun_per_year=float(sfr.max()),peak_window_end=int(sfr.argmax()+20))
