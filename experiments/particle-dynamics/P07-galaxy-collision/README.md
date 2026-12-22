@@ -36,6 +36,8 @@ At **00:02.4**, compare the top row with and without dust. At **00:14.7**, look 
 
 ### High-resolution galaxy merger
 
+[Single-GPU computing techniques and benchmarks](deep.md#single-gpu-computing-techniques) · [Physics](deep.md#what-the-gpu-computes) · [Numerical checks](deep.md#how-to-check-the-results)
+
 **In progress on one GeForce RTX 5070 Ti.** We are following the same pair of galaxies over 1.2 billion years with about 213 times as many gravitating particles. The new model lets young stars heat the gas around them. That gas must cool again before it can form more stars.
 
 | What changes | [Gas and star formation](starburst.md) · completed | [High-resolution run](deep.md) · in progress |

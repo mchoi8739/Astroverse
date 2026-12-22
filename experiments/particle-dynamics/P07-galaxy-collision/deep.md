@@ -2,6 +2,8 @@
 
 [Project and playback](README.md) · [Previous gas model](starburst.md) · [Setup](../../../docs/setup.md) · [Research log](../../../docs/log/2026-12-21.md#p07-higher-resolution-galaxy-interaction-on-a-single-rtx-5070-ti)
 
+[Single-GPU computing techniques](#single-gpu-computing-techniques) · [Validation](#how-to-check-the-results) · [Physical model](#what-the-gpu-computes)
+
 ## Reproduce the experiment
 
 Use the project Python environment with Warp, NumPy, CUDA, nvidia-smi and [FFmpeg](README.md#reproduce-the-film). Reserve 90 GB of free space for the full pair, the two pilots and the film. The commands assume PowerShell at the repository root. The [serial runner](../../../tools/serial_run.py) returns 75 when another job holds the simulation slot or CUDA is busy. Wait for that job to finish before retrying.
@@ -35,6 +37,59 @@ The full calculation is independent of the pilots. Each invocation of [campaign.
 | `panels.csv` | Frame times, horizontal field of view and number of populations younger than 50 Myr across the entire pair |
 
 The [four-panel film](deep_layers.py) uses FFmpeg drawtext and Segoe UI Bold on Windows. At upper left, starlight passes through intervening dust. Upper right shows integrated optical depth on a nonlinear scale. Lower left shows recent viscous dissipation in orange and gas above 100,000 K in blue. Lower right isolates stellar populations younger than 50 Myr with the youngest in pink. Each diagnostic uses its own intensity scale. The view narrows from 62 to 19 kpc during the return encounter.
+
+## Single-GPU computing techniques
+
+We chose a fixed particle count and gravity accuracy after benchmarking on a 16 GiB RTX 5070 Ti. The gas solver adjusts its time step as conditions change. It does not read power, temperature or GPU utilization to control the workload. We left power limits and clock settings unchanged.
+
+### Benchmark before choosing the run size
+
+Use the same `$py` and `$p` as above and run these commands individually on an idle GPU. Benchmark files in `out/galaxy/deep/benchmark-*.json` are overwritten on repeat runs.
+
+```powershell
+& $py -B tools/serial_run.py $py -B "$p/tree_bench.py" 1 8 32 96 192 320
+& $py -B tools/serial_run.py $py -B "$p/deep.py" pilot medium large full
+```
+
+1. **Measure gravity alone.** [tree_bench.py](tree_bench.py) multiplies 32,768 collisionless particles by each requested factor. Warm up once, synchronize the GPU and average three full tree builds and force evaluations. At the largest size the following two settings bracket our production choice.
+
+   | Opening parameter θ | Mean time | 95th percentile force error | 99th percentile |
+   | ---: | ---: | ---: | ---: |
+   | 0.55 | 195.48 ms | 0.10066% | 0.12242% |
+   | 0.40 | 905.70 ms | 0.03308% | 0.03770% |
+
+   The smaller opening parameter required about 4.6 times as long and reduced the 95th percentile error by a factor of three. We chose an intermediate θ of 0.48 and checked it again on the actual gas-rich pair. The initial 95th and 99th percentiles there were 0.06496% and 0.08103%. Testing more settings could identify a faster combination at the same accuracy.
+
+2. **Include the gas.** [deep.py](deep.py) times five coupled steps after warm-up. The initial trial used θ = 0.55 and 0.25 Myr per step. These are historical timings before we changed the neighbour search and gas work update.
+
+   | Gravitating particles | Gas parcels | Mean initial step |
+   | ---: | ---: | ---: |
+   | 163,840 | 32,768 | 9.65 ms |
+   | 1,179,648 | 131,072 | 42.39 ms |
+   | 4,194,304 | 524,288 | 145.03 ms |
+   | 10,485,760 | 1,048,576 | 342.04 ms |
+
+3. **Run the encounter through closest approach.** The production run uses the largest tested case, eight gravity steps per Myr and stochastic heating. Each gravity interval may contain many gas steps. The first 50 Myr took 13.92 seconds per simulated Myr on average. The same metric rose to 85.75 seconds during 675–700 Myr. Estimate remaining time from recent differences in `series.csv` columns `seconds` and `myr`, accounting for changes in the number of `hydro_steps` and the cost of each step in crowded regions.
+
+### How the work is divided
+
+| Stage | Implementation | Why it helps |
+| --- | --- | --- |
+| Spatial ordering | [Morton codes, radix sort and gather](tree.py) | Put nearby sources next to each other in memory and give nearby targets similar paths through the tree. |
+| Gravity | [Threaded octree traversal](tree.py) | Each particle follows child and successor links without a private traversal stack. A distant group contributes one quadrupole approximation. Nearby leaves use direct particle forces. |
+| Local gas interactions | [Hash grid and compact kernels](plasma.py) | A search visits nearby cells, then tests actual distance against twice the local smoothing length. Converted stars leave the dense gas buckets. Pair impulses use atomic updates when several threads change the same neighbour. |
+| Accuracy checks | [Direct reference kernel](tree_bench.py) | Split each of 512 reference sums into 1,024 parallel partial sums and accumulate in double precision. The production tree uses single precision. |
+| Data and movies | [Archive](campaign.py) and [renderer](deep_film.py) | Keep the evolving state on the GPU between samples. Save the visible particles every Myr and a full restart every 50 Myr. Render after integration so the solver and renderer do not compete for the same card. |
+
+### Read the measurements
+
+During the first encounter, 120 separate `nvidia-smi` samples about one second apart averaged 98.21% GPU utilization, 189.01 W and 58.78 °C. These figures describe that window only. [GPU utilization](https://docs.nvidia.com/deploy/nvidia-smi/index.html) reports the fraction of the sampling interval with a kernel running. It does not measure how close the code is to theoretical peak throughput. The device memory reading covers all applications. `pool_high` records the high-water mark of the Warp memory pool in bytes. Neither value alone establishes the largest problem that could run on the card.
+
+To sample the device during a run, use a second PowerShell window and stop the monitor with Ctrl+C in that window.
+
+```powershell
+nvidia-smi --query-gpu=timestamp,utilization.gpu,memory.used,memory.total,power.draw,temperature.gpu --format=csv -l 1
+```
 
 ## How to check the results
 
