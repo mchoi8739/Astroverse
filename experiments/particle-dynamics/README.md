@@ -11,6 +11,6 @@ Compare particle models across scales, from collisions to galaxies.
 3. [P18 · Asteroid impact and fragmentation](P18-asteroid-impact/README.md) — How does impact speed affect the largest surviving fragment?
 4. [P07 · Galaxy collision](P07-galaxy-collision/README.md) — Which encounter geometry produces the longest tidal tails?
 
-## Proposed tools
+## Tools
 
-NumPy, NVIDIA Warp, OpenUSD. Each project guide describes the first build and its verification plan. Track completion in the roadmap.
+[P07](P07-galaxy-collision/README.md#omniverse-stack) uses NVIDIA Warp on one GeForce RTX 5070 Ti for the collisionless baseline, the original gas encounter and the larger merger. NumPy handles host data and FFmpeg encodes the films. The other project guides describe proposed tools, including OpenUSD, and their verification plans.

@@ -39,7 +39,7 @@ Compare particle models across scales, from collisions to galaxies.
 - [P06 · Globular cluster](particle-dynamics/P06-globular-cluster/README.md)
 - [P05 · Protoplanetary disk](particle-dynamics/P05-protoplanetary-disk/README.md)
 - [P18 · Asteroid impact and fragmentation](particle-dynamics/P18-asteroid-impact/README.md)
-- [P07 · Galaxy collision](particle-dynamics/P07-galaxy-collision/README.md)
+- [P07 · Galaxy collision](particle-dynamics/P07-galaxy-collision/README.md) · [Three models on one GPU](particle-dynamics/P07-galaxy-collision/README.md#omniverse-stack)
 
 ## [Observational astrophysics](observational-astrophysics/README.md)
 

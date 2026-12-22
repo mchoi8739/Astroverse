@@ -40,6 +40,8 @@ The [four-panel film](deep_layers.py) uses FFmpeg drawtext and Segoe UI Bold on 
 
 ## Single-GPU computing techniques
 
+The [collisionless baseline, original gas study and high-resolution merger](README.md#omniverse-stack) all use one 16 GiB GeForce RTX 5070 Ti at `cuda:0`. The first two models sum gravitational forces directly. This model changes the gravity algorithm and gas physics on the same hardware. The timings and utilization samples below belong to the high-resolution project. The CPU still handles setup, host control, storage and H.264 encoding.
+
 We chose a fixed particle count and gravity accuracy after benchmarking on a 16 GiB RTX 5070 Ti. The gas solver adjusts its time step as conditions change. It does not read power, temperature or GPU utilization to control the workload. We left power limits and clock settings unchanged.
 
 ### Benchmark before choosing the run size

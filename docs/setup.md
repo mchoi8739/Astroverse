@@ -56,6 +56,16 @@ From left to right, the blue, orange and white spheres represent Earth, Mars and
 
 The drop launcher overwrites both drop scenes. The Rover command regenerates only `out\P10_Rover.usda`. Save manual edits under another name. To inspect existing files, use **File → Open** in Isaac Sim, select `out\Comparison.usda` or `out\Moon.usda` and switch the viewport camera to `/World/Overview`.
 
+### Which processor runs the simulation?
+
+These are the hardware paths used for the recorded experiments. The serial launcher checks access to a shared machine even when a particular solver runs on the CPU.
+
+| Project | Physics | Rendering and playback |
+| --- | --- | --- |
+| [P01 orbits](../experiments/orbital-mechanics/P01-solar-system/README.md#omniverse-stack) | NumPy on the CPU, double precision | HTML playback and OpenUSD export |
+| [P07 galaxy encounters](../experiments/particle-dynamics/P07-galaxy-collision/README.md#omniverse-stack) | All three production models use Warp on one GeForce RTX 5070 Ti at `cuda:0`. The baseline and original gas pair use direct gravity. The larger pair uses a GPU octree. | Warp projects the light on the same GPU. FFmpeg encodes the videos on the CPU. |
+| [P10 lunar rover](../experiments/surface-exploration/P10-lunar-rover/README.md#omniverse-stack) | CPU PhysX for the rover, arm and sample contacts. Separate fine-grain and arm feedback experiments use Warp on CUDA. | Isaac Sim and Kit use RTX for the recorded views. |
+
 ### Run the P10-SR mission
 
 The [sample-return guide](../experiments/surface-exploration/P10-lunar-rover/sortie.md#run-from-powershell) lists the commands in order. `.\launch.cmd Mission sites` launches three headless CPU PhysX workers. Use `--workers 1` to run them sequentially. The `hill`, `transit` and `report` actions check mobility and delivery. The `render` action needs RTX and FFmpeg. The separate `feedback` experiment requires a CUDA-capable GPU and the earlier Talon motion trace. Generated results go to `out/sortie/`.

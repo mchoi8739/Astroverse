@@ -11,7 +11,7 @@ Explore [related research on Omniverse and Isaac in space science](docs/related-
 | Project | What to look for | Open the project |
 | --- | --- | --- |
 | [P10 · Lunar rover](experiments/surface-exploration/P10-lunar-rover/README.md) | Follow the rover from its first scoop to a three-site sample return. | [Return film](experiments/surface-exploration/P10-lunar-rover/README.md#three-site-return) · [First scoop on open ground](experiments/surface-exploration/P10-lunar-rover/README.md#open-ground-sampling) · [Videos and data](experiments/surface-exploration/P10-lunar-rover/README.md#earlier-releases) |
-| [P07 · Galaxy collision](experiments/particle-dynamics/P07-galaxy-collision/README.md) | Compare tidal tails, star formation and dust over 1.2 billion years. | [Watch the films](experiments/particle-dynamics/P07-galaxy-collision/README.md#watch-the-encounter) |
+| [P07 · Galaxy collision](experiments/particle-dynamics/P07-galaxy-collision/README.md) | Follow tidal tails, star formation and dust across three models on one RTX 5070 Ti. | [Watch the films](experiments/particle-dynamics/P07-galaxy-collision/README.md#watch-the-encounter) · [Single-GPU runs](experiments/particle-dynamics/P07-galaxy-collision/README.md#omniverse-stack) |
 | [P01 · Solar System](experiments/orbital-mechanics/P01-solar-system/README.md) | Compare 170 years of planetary motion with and without Jupiter. | [Interactive chart and OpenUSD replay](experiments/orbital-mechanics/P01-solar-system/README.md#explore-the-orbits) |
 
 ## Project catalog

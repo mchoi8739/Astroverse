@@ -6,6 +6,8 @@
 
 ## Watch the encounter
 
+All three P07 models use **one GeForce RTX 5070 Ti** for their particle calculations. The three published films show two simulations. The four-panel film reuses the gas encounter. The high-resolution merger is a third simulation. [See the hardware and code for each run](#omniverse-stack).
+
 [Collisionless baseline](#collisionless-baseline) · [Gas and star formation](#gas-and-star-formation) · [Four-panel comparison](#four-panel-comparison) · [Larger simulation in progress](#high-resolution-galaxy-merger) · [Omniverse stack](#omniverse-stack)
 
 ### Collisionless baseline
@@ -38,7 +40,7 @@ At **00:02.4**, compare the top row with and without dust. At **00:14.7**, look 
 
 [Single-GPU computing techniques and benchmarks](deep.md#single-gpu-computing-techniques) · [Physics](deep.md#what-the-gpu-computes) · [Numerical checks](deep.md#how-to-check-the-results)
 
-**In progress on one GeForce RTX 5070 Ti.** We are following the same pair of galaxies over 1.2 billion years with about 213 times as many gravitating particles. The new model lets young stars heat the gas around them. That gas must cool again before it can form more stars.
+**In progress.** We are following the same pair of galaxies over 1.2 billion years with about 213 times as many gravitating particles as the earlier gas model. The new model lets young stars heat the gas around them. That gas must cool again before it can form more stars.
 
 | What changes | [Gas and star formation](starburst.md) · completed | [High-resolution run](deep.md) · in progress |
 | --- | --- | --- |
@@ -59,7 +61,13 @@ The [run and data guide](deep.md#reproduce-the-experiment) explains how to gener
 
 ## Omniverse stack
 
-**NVIDIA Warp 1.20.1 on CUDA** computes the particle trajectories and synthetic images for the [baseline](#collisionless-baseline) and [gas encounter](#gas-and-star-formation). The [gas run](../../../docs/log/2026-12-21.md#p07-single-gpu-execution-and-physical-limits) used a GeForce RTX 5070 Ti. Both experiments run in the [project Python environment](../../../requirements.txt) without Isaac Sim, Kit, PhysX, a USD stage or the Omniverse RTX renderer.
+**NVIDIA Warp 1.20.1 on CUDA** runs the particle kernels on one GeForce RTX 5070 Ti (`cuda:0`, 16 GiB) in the [project Python environment](../../../requirements.txt). The P07 programs run independently of Isaac Sim, Kit, PhysX, USD and the Omniverse RTX renderer.
+
+| Model | Gravitating particles in the main pair | Device selection and run record |
+| --- | ---: | --- |
+| [Collisionless baseline](#collisionless-baseline) | 32,768 | [galaxy.py](galaxy.py) defaults to `cuda:0` for gravity, light tracers and rendering. [December 19 run](../../../docs/log/2026-12-19.md#p07-galaxy-collision-and-disk-inclination) |
+| [Gas and star formation](#gas-and-star-formation) | 49,152 | [starburst.py](starburst.py) uses `cuda:0` for the encounter, isolated controls, light tracers and both films. [Device logs](../../../docs/log/2026-12-21.md#p07-single-gpu-execution-and-physical-limits) |
+| [High-resolution galaxy merger](#high-resolution-galaxy-merger) | 10,485,760 | [tree_bench.py](tree_bench.py) defines the shared device for [gravity and gas](deep.py) and rendering. [Benchmark and run record](../../../docs/log/2026-12-21.md#p07-higher-resolution-galaxy-interaction-on-a-single-rtx-5070-ti) |
 
 | Stage | What runs in Warp |
 | --- | --- |
@@ -67,7 +75,7 @@ The [run and data guide](deep.md#reproduce-the-experiment) explains how to gener
 | Gas and star formation | The [gas solver](gas_physics.py) uses `wp.HashGrid` to find neighbours for density and pressure calculations. A separate kernel converts gas parcels into stellar populations. |
 | Synthetic images | [Image kernels](film.py) project the tracers, blur the light and map it to display colours. The [dust pass](dust.py) estimates how much light foreground gas absorbs. |
 
-NumPy stores the trajectory arrays and assembles the [four-panel comparison](gas_comparison.py). FFmpeg encodes the frames as H.264 video.
+The CPU handles orchestration, NumPy initial conditions, file I/O and the assembly of the [four-panel comparison](gas_comparison.py). Warp renders the images on the GPU. FFmpeg encodes H.264 on the CPU using libx264.
 
 The larger run uses the same Warp and CUDA stack with a new [gravity tree](tree.py) and [gas solver](plasma.py). The [4K renderer](deep_film.py) has produced a pilot preview. The [close-up renderer](deep_layers.py) awaits verification on the full run.
 
