@@ -51,7 +51,8 @@ def tone(value: float):
 
 
 @wp.kernel
-def combine(rgb: IMAGE, dust: CUBE, gas: RGB, young: RGB, warm: RGB, blue: RGB, panels: IMAGE):
+def combine(rgb: IMAGE, dust: CUBE, gas: RGB, young: RGB, warm: RGB, blue: RGB,
+            bar_length: int, panels: IMAGE):
     y,x = wp.tid()
     # The first slice contains the integrated column, except half its local contribution.
     d = wp.log(1.+dust[0,y//2,x//2])
@@ -66,6 +67,14 @@ def combine(rgb: IMAGE, dust: CUBE, gas: RGB, young: RGB, warm: RGB, blue: RGB, 
             a += wp.vec3(float(rgb[v,u,0]),float(rgb[v,u,1]),float(rgb[v,u,2]))
             b += .42*gas[v,u]+.58*warm[v,u]
             c += .42*young[v,u]+.58*blue[v,u]
+    # A shared 5 kpc scale, measured after the two-to-one downsampling.
+    dx = x-60
+    dy = wp.abs(y-1016)
+    edge = wp.min(wp.abs(dx),wp.abs(dx-bar_length))
+    if (dy<=5 and dx>=-5 and dx<=bar_length+5) or (dy<=14 and edge<=5):
+        a *= .16
+    if (dy<=2 and dx>=0 and dx<=bar_length) or (dy<=11 and edge<=2):
+        a = wp.vec3(960.)
     for i in range(3):
         panels[y,x,i] = wp.uint8(a[i]*.25+.5)
         panels[y,x+1920,i] = tone(opacity[i]+.00035)
@@ -80,12 +89,15 @@ def labels():
              "drawbox=x=0:y=1079:w=iw:h=2:c=0x273142:t=fill"]
     for x,y,label,rgb in [(58,43,"Optical light","f5e7d6"),
                           (1978,43,"Dust optical depth","fac094"),
-                          (58,1123,"Gas dissipation   /   Hot gas","ffb184"),
+                          (58,1123,"Gas dissipation","ffb184"),
+                          (428,1123,"Hot gas","98c8ff"),
                           (1978,1123,"Stars younger than 50 Myr","98d7ff")]:
         items.append(f"drawtext=fontfile='{font}':text='{label}':x={x}:y={y}:"
                      f"fontsize=43:fontcolor=0x{rgb}:box=1:boxcolor=black@0.6:boxborderw=12")
     items.append(f"drawtext=fontfile='{font}':text='%{{eif\\:n+{START}\\:d}} Myr':"
                  "x=1650:y=43:fontsize=43:fontcolor=white:box=1:boxcolor=black@0.6:boxborderw=12")
+    items.append(f"drawtext=fontfile='{font}':text='5 kpc':x=58:y=944:fontsize=35:"
+                 "fontcolor=white:box=1:boxcolor=black@0.6:boxborderw=9")
     return ",".join(items)
 
 
@@ -111,7 +123,8 @@ class Layers(Camera):
         for src,dst in [(gas,warm),(young,blue)]:
             wp.launch(blur,(HEIGHT,WIDTH),[src,0,2,tmp],device=DEVICE)
             wp.launch(blur,(HEIGHT,WIDTH),[tmp,2,0,dst],device=DEVICE)
-        wp.launch(combine,(1080,1920),[self.frame,self.dust,gas,young,warm,blue,self.mosaic],
+        wp.launch(combine,(1080,1920),[self.frame,self.dust,gas,young,warm,blue,
+                  round(5.*1920/span),self.mosaic],
                   device=DEVICE)
         n = np.count_nonzero((self.times>=0)&(self.times<=t)&(self.times>t-50))
         return self.mosaic.numpy(),(t,span,n)

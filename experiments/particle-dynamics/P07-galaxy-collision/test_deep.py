@@ -113,6 +113,26 @@ class DeepChecks(unittest.TestCase):
             self.assertAlmostEqual(gas.feedback.numpy().sum(),.1*SN*np.exp(-.50/12),places=6)
             np.testing.assert_allclose(vel.numpy().sum(axis=0),0.,atol=1.e-6)
 
+    def test_delayed_pressure_expands_symmetric_gas(self):
+        # Two gas parcels straddle a stellar population at the origin.
+        # Changing only the pressure channel must accelerate both away from it.
+        def radial_speed(efficiency):
+            pos = wp.array([[0.,0.,0.],[-.04,0.,0.],[.04,0.,0.]],dtype=wp.vec3)
+            vel = wp.zeros_like(pos)
+            gas = Plasma(pos,vel,15258.7890625,.06,[1.,1.,1.],efficiency)
+            gas.born.assign(np.array([0.,-1.,-1.],dtype="f"))
+            gas.step(8.,.001)
+            speed = vel.numpy()[:,0]
+            self.assertAlmostEqual(float(speed[0]),0.,places=7)
+            self.assertAlmostEqual(float(speed[1]+speed[2]),0.,places=7)
+            return float(speed[2])
+
+        with wp.ScopedDevice("cpu"):
+            cold = radial_speed(0.)
+            pressurized = radial_speed(.1)
+            self.assertGreater(cold,0.)
+            self.assertGreater(pressurized,cold)
+
     def test_stochastic_heating(self):
         with wp.ScopedDevice("cpu"):
             pos = wp.array([[0.,0.,0.],[.1,0.,0.]],dtype=wp.vec3)

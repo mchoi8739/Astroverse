@@ -6,9 +6,9 @@
 
 ## Watch the encounter
 
-All three P07 models use **one GeForce RTX 5070 Ti** for their particle calculations. The three published films show two simulations. The four-panel film reuses the gas encounter. The high-resolution merger is a third simulation. [See the hardware and code for each run](#omniverse-stack).
+All three P07 models use **one GeForce RTX 5070 Ti** for their particle calculations. The [two 4K films](#high-resolution-galaxy-merger) follow the 10.5-million-particle merger. The three earlier films cover the collisionless and lower-resolution gas models. [See the hardware and code for each run](#omniverse-stack).
 
-[Collisionless baseline](#collisionless-baseline) · [Gas and star formation](#gas-and-star-formation) · [Four-panel comparison](#four-panel-comparison) · [Larger simulation in progress](#high-resolution-galaxy-merger) · [Omniverse stack](#omniverse-stack)
+[4K merger and close-up](#high-resolution-galaxy-merger) · [Collisionless baseline](#collisionless-baseline) · [Gas and star formation](#gas-and-star-formation) · [Four-panel comparison](#four-panel-comparison) · [Omniverse stack](#omniverse-stack)
 
 ### Collisionless baseline
 
@@ -40,9 +40,40 @@ At **00:02.4**, compare the top row with and without dust. At **00:14.7**, look 
 
 [Single-GPU computing techniques and benchmarks](deep.md#single-gpu-computing-techniques) · [Physics](deep.md#what-the-gpu-computes) · [Numerical checks](deep.md#how-to-check-the-results)
 
-**In progress.** We are following the same pair of galaxies over 1.2 billion years with about 213 times as many gravitating particles as the earlier gas model. The new model lets young stars heat the gas around them. That gas must cool again before it can form more stars.
+#### Wide view · 0–1,200 Myr
 
-| What changes | [Gas and star formation](starburst.md) · completed | [High-resolution run](deep.md) · in progress |
+https://github.com/user-attachments/assets/ba74c1a1-8ae7-49e8-8138-35f452caf6ac
+
+Follow the two tidal tails at **00:14**. The central dust pattern becomes easier to see as the cores merge. Each second spans 30 million years.
+
+[Original MP4 · 4K · 40 s](https://github.com/mchoi8739/Astroverse/releases/download/p07-galaxy-collision/P07-Deep-4K.mp4) · [Measurements and figures · ZIP](https://github.com/mchoi8739/Astroverse/releases/download/p07-galaxy-collision/P07-Deep-Data.zip)
+
+#### Four panels · 250–849 Myr
+
+https://github.com/user-attachments/assets/65a75d2c-5b1d-47bf-8cf1-382c8183ce3b
+
+Watch the folded gas interface at **00:00.6–00:01.7**. The shared bar spans 5 kpc. The camera reprojects the same particles at a closer scale, so brightness can differ between films.
+
+| Upper left | Upper right |
+| --- | --- |
+| Starlight attenuated by foreground dust | Dust optical depth. Brighter regions indicate more extinction through the full column. |
+| **Lower left** | **Lower right** |
+| Orange shows recent viscous dissipation. Blue marks gas above 100,000 K. | Stars younger than 50 Myr. The youngest populations appear pink. |
+
+[Original MP4 · 4K · 20 s](https://github.com/mchoi8739/Astroverse/releases/download/p07-galaxy-collision/P07-Deep-Layers.mp4) · [Read the maps](deep.md#reading-the-dust-and-gas-maps) · [Gas interface at 268 Myr](https://github.com/mchoi8739/Astroverse/releases/download/p07-galaxy-collision/interface-268.png) · [Pilot comparison](https://github.com/mchoi8739/Astroverse/releases/download/p07-galaxy-collision/interface-pilot.png)
+
+Both players use 720p previews. [Render and open the 4K originals](deep.md#render-from-a-completed-run) at `out/galaxy/deep/full-pair-thermal/P07-Deep-4K.mp4` and `P07-Deep-Layers.mp4`.
+
+| What to watch | Wide film · 40 s | Four panels · 20 s |
+| --- | ---: | ---: |
+| First passage at 8.99 kpc separation | 00:10.9 | 00:02.6 |
+| Two long tidal tails in the wide view | 00:14.0 | 00:05.7 |
+| Second passage at 2.07 kpc separation | 00:20.4 | 00:12.1 |
+| Peak 20 Myr star formation window | 00:21.8–00:22.4 | 00:13.4–00:14.1 |
+
+The 1.2 billion year run converted 495,700 gas parcels into stellar populations totalling 7.56 billion solar masses. The peak 20 Myr average was 23.12 solar masses per year. See the [measurements and validation](deep.md#how-to-check-the-results), [data files and rendering commands](deep.md#render-from-a-completed-run) and [film log](../../../docs/log/2026-12-22.md#rendering-two-4k-views-of-the-p07-galaxy-merger).
+
+| What changes | [Gas and star formation](starburst.md) | [High-resolution run](deep.md) |
 | --- | --- | --- |
 | Gravitating particles | 49,152 | 10,485,760 |
 | Initial gas parcels | 16,384 | 1,048,576 |
@@ -53,11 +84,9 @@ At **00:02.4**, compare the top row with and without dust. At **00:14.7**, look 
 | Star formation | Depends on gas density and free-fall time | Also requires cool gas and low feedback pressure |
 | After stars form | New stellar populations interact through gravity | After 8 million years, supernova feedback adds pressure and heat to nearby gas |
 | Dust | Fixed abundance per unit of gas | Grows in dense gas and breaks down in shocks and hot gas |
-| Video | 1080p, available above | Two 4K films planned |
+| Video | 1080p originals | Two 4K originals |
 
-**Early result.** The first close pass occurred at 327 million years in the larger run, compared with 322 million years in the published run. Both simulations represent groups of stars. Individual stars, cold molecular clouds and individual supernova remnants remain unresolved.
-
-The [run and data guide](deep.md#reproduce-the-experiment) explains how to generate and open the planned local films in `out/galaxy/deep/full-pair-thermal/`. The wide view will be `P07-Deep-4K.mp4`. The close-up, `P07-Deep-Layers.mp4`, will show starlight, dust, gas and young stars side by side.
+The first close pass occurred at 327 million years in the larger run, compared with 322 million years in the published gas run. Both simulations represent groups of stars. Individual stars, cold molecular clouds and individual supernova remnants remain unresolved. The camera, colour and luminosity weights are illustrative.
 
 ## Omniverse stack
 
@@ -77,7 +106,7 @@ The [run and data guide](deep.md#reproduce-the-experiment) explains how to gener
 
 The CPU handles orchestration, NumPy initial conditions, file I/O and the assembly of the [four-panel comparison](gas_comparison.py). Warp renders the images on the GPU. FFmpeg encodes H.264 on the CPU using libx264.
 
-The larger run uses the same Warp and CUDA stack with a new [gravity tree](tree.py) and [gas solver](plasma.py). The [4K renderer](deep_film.py) has produced a pilot preview. The [close-up renderer](deep_layers.py) awaits verification on the full run.
+The larger run uses the same Warp and CUDA stack with a new [gravity tree](tree.py) and [gas solver](plasma.py). The [4K renderer](deep_film.py) integrates dust along the line of sight. The [close-up renderer](deep_layers.py) combines the four diagnostic views and FFmpeg adds the labels.
 
 ## Reproduce the film
 

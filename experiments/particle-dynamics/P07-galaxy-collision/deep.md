@@ -6,7 +6,7 @@
 
 ## Reproduce the experiment
 
-Use the project Python environment with Warp, NumPy, CUDA, nvidia-smi and [FFmpeg](README.md#reproduce-the-film). Reserve 90 GB of free space for the full pair, the two pilots and the film. The commands assume PowerShell at the repository root. The [serial runner](../../../tools/serial_run.py) returns 75 when another job holds the simulation slot or CUDA is busy. Wait for that job to finish before retrying.
+Use the project Python environment with Warp, NumPy, CUDA, nvidia-smi and [FFmpeg](README.md#reproduce-the-film). Reserve 90 GB of free space for the full pair, the two pilots and both films. The commands assume PowerShell at the repository root. The [serial runner](../../../tools/serial_run.py) returns 75 when another job holds the simulation slot or CUDA is busy. Wait for that job to finish before retrying.
 
 ```powershell
 $py = ".\.venv\Scripts\python.exe"
@@ -15,9 +15,20 @@ $p = "experiments/particle-dynamics/P07-galaxy-collision"
 & $py -B tools/serial_run.py $py -B "$p/campaign.py" pilot --save
 & $py -B tools/serial_run.py $py -B "$p/campaign.py" pilot --thermal --save
 & $py -B tools/serial_run.py $py -B "$p/campaign.py" full --thermal --save
-& $py -B "$p/deep_audit.py" pilot-pair pilot-pair-thermal full-pair-thermal --scan
+& $py -B "$p/deep_audit.py" pilot-pair pilot-pair-thermal --scan
+```
+
+### Render from a completed run
+
+Once `out/galaxy/deep/full-pair-thermal/complete.json` exists, keep the original frames, `birth.npy`, checkpoint and diagnostics together. Run the checks and renderers below to reuse the existing trajectories. The two `--proof` commands produce lightweight previews. Each renderer writes to a temporary MP4 and replaces the previous local film only after the encoder exits successfully.
+
+```powershell
+$py = ".\.venv\Scripts\python.exe"
+$p = "experiments/particle-dynamics/P07-galaxy-collision"
+& $py -B "$p/deep_audit.py" full-pair-thermal --scan
 & $py -B tools/serial_run.py $py -B "$p/deep_film.py" full --thermal --proof
 & $py -B tools/serial_run.py $py -B "$p/deep_film.py" full --thermal
+& $py -B tools/serial_run.py $py -B "$p/deep_layers.py" full --proof
 & $py -B tools/serial_run.py $py -B "$p/deep_layers.py" full
 Invoke-Item out/galaxy/deep/full-pair-thermal/P07-Deep-4K.mp4
 Invoke-Item out/galaxy/deep/full-pair-thermal/P07-Deep-Layers.mp4
@@ -36,7 +47,17 @@ The full calculation is independent of the pilots. Each invocation of [campaign.
 | `audit.json` | Independent reconstruction of mass and event counts, diagnostics and frame checks from [deep_audit.py](deep_audit.py) |
 | `panels.csv` | Frame times, horizontal field of view and number of populations younger than 50 Myr across the entire pair |
 
-The [four-panel film](deep_layers.py) uses FFmpeg drawtext and Segoe UI Bold on Windows. At upper left, starlight passes through intervening dust. Upper right shows integrated optical depth on a nonlinear scale. Lower left shows recent viscous dissipation in orange and gas above 100,000 K in blue. Lower right isolates stellar populations younger than 50 Myr with the youngest in pink. Each diagnostic uses its own intensity scale. The view narrows from 62 to 19 kpc during the return encounter.
+The [four-panel film](deep_layers.py) uses FFmpeg drawtext and Segoe UI Bold on Windows. At upper left, starlight passes through intervening dust. Upper right shows integrated optical depth on a nonlinear scale. Lower left shows recent viscous dissipation in orange and gas above 100,000 K in blue. Lower right isolates stellar populations younger than 50 Myr with the youngest in pink. Each diagnostic uses its own intensity scale. A shared 5 kpc scale bar follows the change in field width from 62 to 19 kpc.
+
+Both films use 30 frames per second and 1 Myr per frame. To match times, add 250 frames (8⅓ seconds) to the four-panel playback time to find the same instant in the wide film. The upper-left panel uses the same particle positions and viewing direction, projected again at the closer scale. Exposure and blur depend on pixel scale, so compare structure and timing across films. Pixel brightness is illustrative.
+
+### Reading the dust and gas maps
+
+The [optical renderer](deep_film.py) estimates a dimensionless optical depth τ along each line of sight. A background source transmits a fraction exp(−τ) of its direct green light, about 37% at τ = 1 and 5% at τ = 3. Red and blue use 0.78τ and 1.33τ. The upper-right map shows the approximate full column on a nonlinear scale. Each source in the upper-left view sees only the dust in front of it. See [dust extinction](https://burro.case.edu/Academics/Astr323/Lectures/ISM.pdf#page=27) for the attenuation law. The film omits scattered light and infrared re-emission.
+
+In the original lower-left map, a compact point represents a gas parcel of about 15,259 solar masses. The blue contribution scales with log₁₀(T/K) above 5 and saturates at 7.5. Shocks, discrete feedback pulses and cooling can change which particles light up in a single frame. At 327 Myr, 647 of 1,008,407 gas parcels exceeded the threshold across the entire simulation. Of those, 537 remained above it at 328 Myr and 114 others entered the hot sample. This diagnostic emphasizes rare hot parcels and does not predict a visible colour or an X-ray surface brightness.
+
+The [first-passage measurements](../../../docs/log/2026-12-22.md#zigzag-structure-at-first-passage-in-p07) compare face-on density, gas origin and dissipation. The folded interface is already visible in the saved gas. Its detailed shape remains sensitive to the model and requires a controlled convergence study.
 
 ## Single-GPU computing techniques
 
@@ -95,7 +116,16 @@ nvidia-smi --query-gpu=timestamp,utilization.gpu,memory.used,memory.total,power.
 
 ## How to check the results
 
-The full-size calculation is in progress. Run the archive check and the renderers after `complete.json` appears. The [pilot runs and initial force checks](../../../docs/log/2026-12-21.md#p07-higher-resolution-galaxy-interaction-on-a-single-rtx-5070-ti) provide early validation. At 50 Myr intervals, compare 512 fixed targets with direct gravitational sums accumulated in double precision. The limits are 0.5% for the 95th percentile and 1% for the 99th percentile of the relative force errors. Individual errors can exceed those limits. We also require centre-of-mass drift ≤ 0.1 kpc and relative angular momentum change ≤ 1%. These are numerical diagnostics for this model. They do not measure agreement with an observed merger.
+The [completed integration](../../../docs/log/2026-12-21.md#p07-checkpoint-and-stopping-point) took 9,600 gravity steps and 168,860 gas steps. The [archive check](../../../docs/log/2026-12-22.md#rendering-two-4k-views-of-the-p07-galaxy-merger) read all 1,201 saved frames and reconstructed the gas-to-star mass transfers. The star formation rate peaked at 23.12 solar masses per year over 653–673 Myr using a 20 Myr sliding window.
+
+At 50 Myr intervals we compared 512 fixed targets with direct gravitational sums accumulated in double precision. These are numerical diagnostics for this model. They do not measure agreement with an observed merger.
+
+| Diagnostic | Maximum across the 25 checks | Limit |
+| --- | ---: | ---: |
+| 95th percentile relative gravity error | 0.07001% | 0.5% |
+| 99th percentile relative gravity error | 0.10260% | 1% |
+| Centre-of-mass drift | 0.08734 kpc | 0.1 kpc |
+| Relative angular momentum change | 0.02208% | 1% |
 
 The two pilot runs use the original explicit gas work update. Larger runs include the quadratic change in specific kinetic energy, subtracting |Δv|²/2 from the thermal work before cooling. A [head-on collision test](test_deep.py) motivated this change. The differences in time step, opening angle and work update also affect comparisons across resolutions.
 
